@@ -2,7 +2,7 @@
   "version": "4.0",
   "name": "归于暮乡的旧痂",
   "date": "2026-12-22",
-  "verified": "2026-12-26 20:12",
+  "verified": "2026-12-27 05:04",
   "cover": "https://img2-tc.tapimg.com/moment/etag/tc_1797905332237_03ad7775acea94a9.jpg/_tap_ugc.jpg",
   "alternate": "https://media-cdn-mingchao.kurogame.com/akiwebsite/website2.0/images/1797782400000/ph7xmxcdlf8th9qurl-1797843041365.jpg",
   "sources": {
@@ -16,7 +16,10 @@
     "abby": "https://www.taptap.cn/moment/884510642218730257",
     "annual": "https://www.taptap.cn/moment/884518481834279906",
     "return": "https://www.taptap.cn/moment/884761171947687183?group_id=330015",
-    "art": "https://www.taptap.cn/moment/884388036517824123"
+    "art": "https://www.taptap.cn/moment/884388036517824123",
+    "double": "https://img2-tc.tapimg.com/moment/etag/tc_1797674864423_b6b6057ea6965c62.jpg/_tap_ugc.jpg",
+    "radio": "https://img2-tc.tapimg.com/moment/etag/tc_1797674864423_f4e0a888767630f9.jpg/_tap_ugc.jpg",
+    "patch": "https://www.sina.cn/news/detail/5380088008278141.html"
   },
   "headlines": [
     {
@@ -182,12 +185,38 @@
       "id": "v4-login",
       "kind": "reward",
       "title": "旷野赠礼",
-      "subtitle": "七日签到 · 每日登录后领取",
-      "info": "登录后前往活动界面领取当天奖励。下方进度仅记录你手动确认的天数，补领请查看游戏内规则。",
+      "subtitle": "七日签到 · 浮金波纹与唤声涡纹各 5 枚",
+      "info": "登录后到活动界面领取当天奖励。第 3 天和第 7 天分别可领 2 和 3 枚浮金波纹。下方进度仅作手动记录。",
       "from": "update",
       "until": "2027-02-01 03:59",
       "ref": "official",
-      "days": 7
+      "days": 7,
+      "gifts": [
+        {
+          "name": "唤声涡纹 ×1"
+        },
+        {
+          "name": "唤声涡纹 ×1"
+        },
+        {
+          "name": "浮金波纹 ×2",
+          "tickets": 2
+        },
+        {
+          "name": "唤声涡纹 ×1"
+        },
+        {
+          "name": "唤声涡纹 ×1"
+        },
+        {
+          "name": "唤声涡纹 ×1"
+        },
+        {
+          "name": "浮金波纹 ×3",
+          "tickets": 3
+        }
+      ],
+      "table": "https://nod.wiki/zh-cn/wuthering-waves/wiki/events/100100028"
     },
     {
       "id": "v4-square",
@@ -286,6 +315,38 @@
       "code": "ABBYANDAPPLE"
     },
     {
+      "id": "v4-radio",
+      "kind": "reward",
+      "title": "先约电台",
+      "subtitle": "当期电台 · 查看本期进度与未领奖励",
+      "from": "update",
+      "until": "2027-02-01 03:59",
+      "ref": "radio",
+      "info": "在本期电台结束前检查任务与等级奖励，按已解锁的档位领取。规划中不自动计入电台奖励。"
+    },
+    {
+      "id": "v4-sim-double",
+      "kind": "event",
+      "title": "回音盈域",
+      "subtitle": "模拟领域与凝素领域 · 限时双倍",
+      "info": "联觉等级达到 14 级后，前往模拟领域或凝素领域，消耗结晶波片领取双倍奖励。当日剩余双倍次数以游戏内为准。",
+      "from": "2027-01-07 04:00",
+      "until": "2027-01-14 03:59",
+      "ref": "double",
+      "daily": true
+    },
+    {
+      "id": "v4-echo-double",
+      "kind": "event",
+      "title": "声弦涤荡",
+      "subtitle": "无音清剿 · 限时双倍",
+      "info": "联觉等级达到 19 级后，在无音清剿消耗结晶波片领取双倍奖励。当日剩余双倍次数以游戏内为准。",
+      "from": "2027-01-25 04:00",
+      "until": "2027-02-01 03:59",
+      "ref": "double",
+      "daily": true
+    },
+    {
       "id": "v4-matrix",
       "kind": "challenge",
       "title": "终焉矩阵・第一阶段",
@@ -320,11 +381,39 @@
       "id": "v4-shell",
       "kind": "reward",
       "title": "壳中之梦",
-      "subtitle": "第二期限时签到",
-      "info": "第二期开启后登录游戏，到活动界面查看并领取对应签到奖励。",
+      "subtitle": "七日签到 · 共 800 星声及缄默主题涂装",
+      "info": "第二期开放。第 1、3、5 天可领取星声，第 7 天领取主题涂装。与「旷野赠礼」分开记录。",
       "from": "2027-01-14 10:00",
       "until": "2027-02-01 03:59",
-      "ref": "official"
+      "ref": "official",
+      "days": 7,
+      "gifts": [
+        {
+          "name": "200 星声",
+          "stars": 200
+        },
+        {
+          "name": "特级密音筒 ×10"
+        },
+        {
+          "name": "300 星声",
+          "stars": 300
+        },
+        {
+          "name": "贝币 ×20 万"
+        },
+        {
+          "name": "300 星声",
+          "stars": 300
+        },
+        {
+          "name": "特级调谐器 ×100"
+        },
+        {
+          "name": "缄默主题涂装"
+        }
+      ],
+      "table": "https://nod.wiki/zh-cn/wuthering-waves/wiki/events/100100030"
     },
     {
       "id": "v4-story",
@@ -345,7 +434,8 @@
       "info": "完成每天的活动目标以获取探历札记，每份札记可换取一次随机补给。请在活动截止前使用。",
       "from": "2027-01-21 04:00",
       "until": "2027-02-01 03:59",
-      "ref": "official"
+      "ref": "official",
+      "daily": true
     },
     {
       "id": "v4-annual",

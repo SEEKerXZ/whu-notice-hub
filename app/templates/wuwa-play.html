@@ -1,0 +1,27 @@
+<section id="tide-play" class="tide-view" aria-labelledby="tr-title" data-file="/static/wuwa-play.js?v=20261227a" hidden>
+  <div class="tw-head"><h2 id="tr-title">回声校准</h2><span>每日一局新谱 · 国服 04:00 更新</span></div>
+  <div class="tr-board">
+    <div class="tr-screen">
+      <div class="tr-water" aria-hidden="true">
+        <svg viewBox="0 0 600 350" preserveAspectRatio="none" fill="none">
+          {% for i in range(18) %}<path stroke="#49b1e7" stroke-width=".8" opacity="{{ 0.11+i*0.013 }}" d="M-5 {{ 85+i*5 }} C120 {{ 340-i*6 }} 260 {{ 30+i*7 }} 340 {{ 120+i*4 }} S450 {{ 370-i*5 }} 605 {{ 85+i*4 }}"/>{% endfor %}
+        </svg>
+      </div>
+      <canvas id="tr-face" width="400" height="400" tabindex="0" role="button" aria-label="校准表盘，点按或按空格校准" aria-describedby="tr-message">请使用支持 Canvas 的浏览器。</canvas>
+    </div>
+    <div class="tr-controls">
+      <div class="tw-line"><span class="tr-mode">今日频谱</span><span id="tr-step">0 / 12</span></div>
+      <div class="tr-readout"><strong id="tr-score">0</strong><span>分</span><b id="tr-grade">准备就绪</b></div>
+      <div class="tr-stats"><span>当前连击 <b id="tr-combo">0</b></span><span>今日最佳 <b id="tr-best">0</b></span></div>
+      <p role="status" id="tr-message">光针接近金色弧心时，点按表盘或按空格校准。</p>
+      <button type="button" class="tw-cta" id="tr-action" disabled>加载仪表中…</button>
+      <div class="tr-sub"><button type="button" id="tr-pause" disabled>暂停</button><button type="button" id="tr-restart" disabled>重新开始</button></div>
+      <label class="tr-still"><input type="checkbox" id="tr-mode">静态校准 <span>用左右键或点按调针</span></label>
+    </div>
+  </div>
+  <div class="tr-help">
+    <div class="tr-legend"><span>捕获 +300</span><span>同步 +650</span><span>完美 +1,000</span></div>
+    <p>每局 12 次，满分 12,000。落在弧外会断连，可以等下一圈再出手。按 Esc 暂停，切换页面或表盘滑出屏幕时自动暂停。</p>
+    <p>Wave 原创小游戏。两种模式分开记分，成绩仅供自娱，与游戏内道具和奖励无关。</p>
+  </div>
+</section>

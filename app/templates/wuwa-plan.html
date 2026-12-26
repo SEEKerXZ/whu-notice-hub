@@ -1,18 +1,39 @@
 <section id="tide-plan" class="tide-view" aria-labelledby="tp-title">
-  <div class="tp-head"><h2 id="tp-title">星声规划</h2><span>角色活动唤取 · 单个 UP 角色</span></div>
-  <noscript>请开启 JavaScript 使用计算器。每 160 星声可兑换 1 个浮金波纹。</noscript>
+  <div class="tp-head"><h2 id="tp-title">星声规划</h2><span>角色与专武分开计数 · 按保底上限估算</span></div>
+  <noscript>请开启 JavaScript 使用计算器。每 160 星声可兑换 1 个浮金波纹或铸潮波纹。</noscript>
   <div class="tp-grid">
     <div class="tp-entry">
-      <label class="tp-target">目标角色<input id="tp-name" type="text" autocomplete="off" maxlength="24" placeholder="输入名字，或从卡池选入"></label>
-      <div class="tp-fields">
-        <label>当前星声<input id="tp-s" type="number" min="0" max="99999999" inputmode="numeric" placeholder="0" step="1"></label>
-        <label>浮金波纹<input id="tp-f" type="number" min="0" max="999999" inputmode="numeric" placeholder="0" step="1"></label>
-        <label>已垫抽数<input id="tp-p" type="number" min="0" max="79" inputmode="numeric" placeholder="0 – 79" step="1" aria-describedby="tp-help"></label>
-        <label>预计新增星声<input id="tp-e" type="number" min="0" max="99999999" inputmode="numeric" placeholder="0" step="1" aria-describedby="tp-help"></label>
+      <div class="tp-modes" role="group" aria-label="规划目标">
+        <button type="button" data-budget="hero" aria-pressed="true">角色</button>
+        <button type="button" data-budget="weapon" aria-pressed="false">专武</button>
+        <button type="button" data-budget="both" aria-pressed="false">角色＋专武</button>
       </div>
-      <p id="tp-help">填上次获得五星后已抽的次数。预估只计入卡池结束前能拿到的额外星声。</p>
-      <label class="tp-check"><input type="checkbox" id="tp-g"><span>大保底<small>下个五星必为当期 UP 角色</small></span></label>
-      <div class="tp-footer"><label><input type="checkbox" id="tp-save">仅在本机记住</label><button type="button" id="tp-clear">清空</button></div>
+      <label class="tp-target">选择卡池
+        <select id="tp-pool">
+          {% for e in tide.events if e.chars and e.phase != '联动' %}
+          <optgroup label="{{ e.phase }} · {{ e.until[5:10] }} 截止">
+            {% for char in e.chars %}<option value="{{ e.id }}:{{ loop.index0 }}">{{ char.name }} · {{ char.weapon }}</option>{% endfor %}
+          </optgroup>
+          {% endfor %}
+          <option value="">自定目标 · 不设截止日期</option>
+        </select>
+      </label>
+      <label class="tp-custom" hidden>目标名称<input id="tp-name" type="text" autocomplete="off" maxlength="24" placeholder="自定目标"></label>
+      <div class="tp-fields">
+      {% for id,caption,limit,pool in [('s','现有星声',99999999,''),('e','另计新增星声',99999999,''),('f','浮金波纹',999999,'hero'),('p','角色已垫',79,'hero'),('w','铸潮波纹',999999,'weapon'),('q','武器已垫',79,'weapon')] %}
+        <label{% if pool %} data-scope="{{ pool }}"{% endif %}{% if pool == 'weapon' %} hidden{% endif %}>{{ caption }}<input id="tp-{{ id }}" min="0" max="{{ limit }}" step="1" type="number" inputmode="numeric" placeholder="{{ '0 – 79' if limit == 79 else '0' }}" aria-describedby="tp-help"></label>
+      {% endfor %}
+      </div>
+      <p id="tp-help">已垫为该类卡池上次五星后已抽次数。另计只填尚未纳入下方估算的星声。</p>
+      <label class="tp-check" data-scope="hero"><input type="checkbox" id="tp-g"><span>角色大保底<small>下个五星必为当期 UP 角色</small></span></label>
+      <section class="tp-income" id="tp-income" aria-labelledby="tp-income-head">
+        <h3 id="tp-income-head">截止前还能攒多少？</h3>
+        <label><input type="checkbox" id="tp-daily"><span>每天完成活跃度<small id="tp-daily-text"></small></span></label>
+        <label id="tp-today-wrap"><input type="checkbox" id="tp-today"><span>今日 60 星声已领 · 同步今日待办</span></label>
+        <label><input type="checkbox" id="tp-login"><span>继续参加七日签到<small id="tp-login-text"></small></span></label>
+        <p>假设剩余每个游戏日都能在截止前领完。已领资源需计入现有余额，领取后记得更新。</p>
+      </section>
+      <div class="tp-footer"><label><input type="checkbox" id="tp-save">仅在本机记住规划</label><button type="button" id="tp-clear">清空</button></div>
       <p id="tp-msg" role="status"></p>
     </div>
     <div class="tp-result">
@@ -23,18 +44,22 @@
           <circle id="tp-soon" cx="100" cy="100" r="87" pathLength="100" stroke="#5ad8cc"/>
           <circle id="tp-now" cx="100" cy="100" r="87" pathLength="100" stroke="#0076e7"/>
         </g></svg>
-        <div><span>现有资源可抽</span><strong id="tp-have">0</strong><span id="tp-of">保底预算 160 抽</span></div>
+        <div><span>已备抽数</span><strong id="tp-have">0</strong><span id="tp-of">保底预算 160 抽</span></div>
       </div>
-      <div id="tp-caps">距下一五星至多 80 抽</div>
+      <div id="tp-caps"></div>
       <div class="tp-lines" aria-live="polite" aria-atomic="true">
         <p><span>当前</span><b id="tp-left">—</b></p>
         <p><span>含预计</span><b id="tp-future">—</b></p>
       </div>
+      <p id="tp-when" role="status" hidden></p>
+      <p id="tp-breakdown"></p>
+      <a href="#today" class="tw-link">核对今日待办与签到 ›</a>
     </div>
   </div>
   <details class="tp-rules"><summary>查看计算规则与来源</summary>
-    <p>160 星声可换 1 个浮金波纹。五星基础概率 0.8%，至多 80 抽获一个五星。未处于大保底时，获得的五星有 50% 概率为当期 UP。若获得非 UP，下一五星必为当期 UP。</p>
-    <p>同类角色活动唤取共享五星计数。预算按 80 或 160 抽减去已垫抽数计算，默认后续全投目标角色所在卡池。圆环表示资源进度，无法预测出货概率。差额已抵扣零散星声。</p>
-    <p>不计入武器、常驻、联动及特殊卡池。请以游戏内唤取详情为准。<a href="https://www.taptap.cn/moment/884035058346755110?group_id=330015" target="_blank" rel="noopener noreferrer">官方活动公告 ↗</a>　<a href="https://mc.kurogames.com/main/news/detail/4954" target="_blank" rel="noopener noreferrer">角色唤取规则 ↗</a></p>
+    <p>160 星声可换 1 个浮金波纹或铸潮波纹。角色活动唤取至多 80 抽获五星，首次五星有 50% 概率为当期 UP，未命中时下一五星必为当期 UP。武器活动唤取至多 80 抽获目标五星武器。</p>
+    <p>角色按 80 或 160 抽减已垫，专武按 80 抽减已垫。分别抵扣对应票券后再分配星声，多余的票不能跨池使用。圆环最多显示到保底上限，不预测出货概率。常驻、联动和特殊卡池不适用。</p>
+    <p>日常以国服 04:00 刷新为界，最多每天计 60 星声。签到按今日页已领天数逐天推算，仅计算截止前可领的星声和适用的浮金波纹。攒够日期按国服游戏日显示，默认每天都领，未计入发放日期不明的另计星声。活动挑战、补偿、周常和月卡请自行确认后填入另计。</p>
+    <p><a href="https://www.taptap.cn/moment/884035058346755110?group_id=330015" target="_blank" rel="noopener noreferrer">角色公告 ↗</a>　<a href="https://www.taptap.cn/moment/884038959930280542?group_id=330015" target="_blank" rel="noopener noreferrer">武器公告 ↗</a>　<a href="https://www.taptap.cn/moment/884388036517824123" target="_blank" rel="noopener noreferrer">签到日程 ↗</a>　<a href="https://www.gamekee.com/mc/631066.html" target="_blank" rel="noopener noreferrer">兑换资料 ↗</a></p>
   </details>
 </section>

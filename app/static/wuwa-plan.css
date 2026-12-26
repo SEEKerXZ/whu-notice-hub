@@ -40,3 +40,24 @@
 #tide-plan .tp-rules a{color:#0064bc;text-decoration:underline;text-underline-offset:3px}
 @media(max-width:760px){#tide-plan .tp-grid{grid-template-columns:minmax(0,1fr);gap:14px}#tide-plan .tp-head{margin-bottom:14px}#tide-plan .tp-ring{width:188px}#tide-plan .tp-fields{gap:11px}#tide-plan .tp-entry,#tide-plan .tp-result{padding:18px;border-radius:21px}#tide-plan .tp-lines{padding-inline:10px}}
 @media(prefers-reduced-motion:reduce){#tide-plan .tp-ring circle[id],#tide-plan input:not([type=checkbox]){transition:none}}
+
+#tide-plan .tp-modes{display:flex;gap:3px;border-radius:15px;padding:4px;margin-bottom:17px;background:#edf3f9}
+#tide-plan .tp-modes button{flex:1;min-height:39px;border-radius:12px;font-size:14px;white-space:nowrap;color:#46627a}
+#tide-plan .tp-modes button[aria-pressed=true]{background:white;font-weight:650;color:#0062c3;box-shadow:0 2px 7px #224e7c17}
+#tp-pool{width:100%;height:46px;display:block;margin:6px 0 11px;min-width:0;border:1px solid #cddfec;background:#f6faff;color:#124975;padding:0 12px;border-radius:13px;font-size:16px}
+#tide-plan .tp-income{padding:14px 0 12px;border-bottom:1px solid #e3edf6}
+#tide-plan .tp-income h3{font-size:16px;margin:0 0 6px}
+#tide-plan .tp-income label{display:flex;align-items:center;gap:11px;cursor:pointer;padding:6px 0;min-height:40px}
+#tide-plan .tp-income label small{display:block;font-weight:450;color:#22679a;font-size:13px}
+#tide-plan .tp-income input{flex:none}
+#tide-plan .tp-income p{font-size:12px;margin-top:7px}
+#tide-plan #tp-today-wrap{padding:3px 0 3px 29px;color:#425f77;font-size:13px;font-weight:450}
+#tide-plan #tp-when{font-size:14px;font-weight:600;line-height:1.6;padding:10px 12px;margin:12px 0 0;border-radius:14px;background:#def6ef;color:#08665b}
+#tide-plan #tp-when[data-gap]{background:#e1effe;color:#215e96}
+#tide-plan #tp-breakdown{font-size:13px;line-height:1.7;color:#385975;margin:15px 0;overflow-wrap:anywhere}
+#tide-plan .tp-check{margin-top:11px;padding:11px 0}
+#tide-plan .tp-compact{font-size:16px}
+#tide-plan .tp-result{align-self:start;position:sticky;top:calc(var(--top) + 82px)}
+@media(max-width:760px),(max-height:855px){#tide-plan .tp-result{position:static;align-self:stretch}}
+@media(max-width:760px){#tide-plan .tp-head h2{font-size:23px}#tide-plan .tp-modes button{font-size:13px}#tide-plan .tp-footer{gap:4px}#tide-plan .tp-fields{margin-top:12px}}
+@media(max-width:365px){#tide-plan .tp-modes button{font-size:12px}#tide-plan .tp-entry{padding:14px}}

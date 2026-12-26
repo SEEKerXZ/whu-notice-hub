@@ -4,6 +4,7 @@
   if (!root || !tide) return;
   const q = s => root.querySelector(s);
   const box = q('.tc-viewport'), prev = q('.tc-prev'), next = q('.tc-next');
+  const favorites=q('#tc-favorites');
   const labels = {all:'全部',banner:'唤取',event:'活动',reward:'福利',story:'剧情',challenge:'挑战'};
   const DAY = 86400000, ZONE = 8 * 3600000, MIN = 60000;
   const day = t => Math.floor((t+ZONE)/DAY);
@@ -16,7 +17,7 @@
   const first = m => Date.UTC(Math.floor(m/12),m%12,1)/DAY;
   const cap = (n,min,max) => Math.max(min,Math.min(max,n));
   const rows = tide.events.filter(x => x && Number.isFinite(x.start)).map(x => ({
-    id:x.id, kind:Object.hasOwn(labels,x.kind)?x.kind:'event', title:x.title,
+    entry:x, id:x.id, kind:Object.hasOwn(labels,x.kind)?x.kind:'event', title:x.title,
     from:day(x.start), to:Number.isFinite(x.end)?day(x.end):Infinity,
     start:x.start, end:Number.isFinite(x.end)?x.end:null, permanent:!!x.permanent, limit:x.limit
   })).filter(x => x.end===null || x.end>=x.start).sort((a,b) => a.start-b.start || a.to-b.to);
@@ -74,7 +75,8 @@
     for (const x of active) {
       const b=colored(el('button','card'),x.kind);
       b.dataset.event=x.id;
-      const status=x.to===chosen ? time(x.end)+' 截止' : x.from===chosen ? '当日开启' : stamp(x);
+      const status=x.to===chosen?time(x.end)+' 截止':x.from===chosen?
+        (x.entry.afterUpdate?'更新后开启':x.entry.dateOnly?'当日开启':time(x.start)+' 开启'):stamp(x);
       b.append(el('span','badge',labels[x.kind]),el('strong','name',x.title),el('span','status',status),el('span','more','›'));
       if (x.to===chosen) b.classList.add('tc-ending');
       agenda.append(b);
@@ -95,7 +97,7 @@
     next.setAttribute('aria-label',full?'向后浏览':'下个月');
     root.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.mode==='full')===full)));
     root.querySelectorAll('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filter===kind)));
-    displayed=rows.filter(x=>(kind==='all'||x.kind===kind)&&x.from<=hi&&x.to>=lo);
+    displayed=rows.filter(x=>(!favorites.checked||tide.picked(x.entry))&&(kind==='all'||x.kind===kind)&&x.from<=hi&&x.to>=lo);
     const grid=el('div','grid'), dates=el('div','dates');
     dates.setAttribute('role','group');
     dates.setAttribute('aria-label','日期');
@@ -137,15 +139,25 @@
       if(x.to<today)row.classList.add('tc-past');
       track.append(bar);row.append(label,track);grid.append(row);
     }
-    if (!displayed.length) grid.append(el('p','empty','这段时间暂无匹配的日程'));
+    if (!displayed.length) {
+      const blank=el('p','empty',favorites.checked?'暂无匹配的收藏。点开活动，按星标收藏。':'这段时间暂无匹配的日程');
+      blank.style.maxWidth=box.clientWidth+'px';grid.append(blank);
+    }
     box.replaceChildren(grid);
-    mark();center(chosen,false);controls();
+    mark();decorate();center(chosen,false);controls();
+  }
+  function decorate(){
+    const saved=new Map(rows.map(x=>[x.id,tide.picked(x.entry)]));
+    for(const b of root.querySelectorAll('[data-event]')){
+      const name=b.querySelector('.tc-name');
+      if(name)name.classList.toggle('tc-saved',!!saved.get(b.dataset.event));
+    }
   }
   function select(n,focus=false,move=false) {
     chosen=full?cap(n,begin,finish):cap(n,first(month(Math.min(today,begin))),first(month(Math.max(today,finish))+1)-1);
     if (chosen<lo||chosen>hi) draw();
     else {
-      mark();
+      mark();decorate();
       const x=(chosen-lo)*unit-box.scrollLeft;
       if (move||x<0||x+unit>box.clientWidth-side) center(chosen,true);
     }
@@ -237,14 +249,30 @@
     cancelAnimationFrame(hoverFrame);hoverFrame=0;
     days[pointerIndex]?.classList.remove('tc-ping');pointerIndex=-1;
   });
+  favorites.addEventListener('change',draw);
+  let dirty=false;
   function sync(){
     if (!box.clientWidth) return;
     const now=day(tide.now());
-    if (today!==now || box.clientWidth!==seenWidth) {
+    if (today!==now || box.clientWidth!==seenWidth || dirty) {
+      dirty=false;
       if(chosen===today&&(!full||now<=finish&&now>=begin))chosen=now;
       today=now;draw();
     }
   }
+  const modal=document.getElementById('tw-dialog');
+  function refreshSaved(){
+    if(!box.clientWidth){dirty=true;return}
+    if(!favorites.checked){decorate();return}
+    const old=displayed.map(x=>x.id).join();
+    const updated=rows.filter(x=>tide.picked(x.entry)&&(kind==='all'||x.kind===kind)&&x.from<=hi&&x.to>=lo).map(x=>x.id).join();
+    if(old===updated)return;
+    const focus=root.contains(document.activeElement);
+    draw();
+    if(focus)favorites.focus({preventScroll:true});
+  }
+  window.addEventListener('tide:state',()=>{if(!modal.open)refreshSaved()});
+  modal.addEventListener('close',refreshSaved);
   window.addEventListener('tide:view',e=>{if(e.detail?.view==='calendar') requestAnimationFrame(sync)});
   document.addEventListener('visibilitychange',()=>{if(!document.hidden) sync()});
   window.addEventListener('pageshow',sync);

@@ -1,0 +1,47 @@
+<section class="tw-panel pw-panel" id="tw-power" aria-labelledby="pw-title">
+  <div class="pw-meter">
+    <div class="pw-face">
+      <svg aria-hidden="true" viewBox="0 0 120 120">
+        <defs><linearGradient id="pw-flow" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#1995f0"/><stop offset="1" stop-color="#1bc7bc"/></linearGradient></defs>
+        <g transform="rotate(-90 60 60)" fill="none" stroke-linecap="round">
+          <circle cx="60" cy="60" r="53" stroke-width="8" stroke="#d8ebf7"/>
+          <circle cx="60" cy="60" r="53" stroke-width="8" stroke="url(#pw-flow)" pathLength="240" stroke-dasharray="240" stroke-dashoffset="240" id="pw-arc"/>
+          <circle cx="60" cy="60" r="44" stroke-width="3" stroke="#cde7eb"/>
+          <circle cx="60" cy="60" r="44" stroke-width="3" stroke="#158f87" pathLength="480" stroke-dasharray="480" stroke-dashoffset="480" id="pw-extra"/>
+        </g>
+      </svg>
+      <span><b id="pw-value">—</b><small>波片 / 240</small></span>
+    </div>
+    <div class="pw-copy">
+      <h3 id="pw-title">波片时钟</h3>
+      <strong id="pw-until">下次上线，会回满吗？</strong>
+      <p id="pw-bank">录入一次，自动估算波片和结晶单质。</p>
+      <p id="pw-at" hidden></p>
+    </div>
+  </div>
+  <form id="pw-form" class="pw-form">
+    <label>当前波片<input type="number" inputmode="numeric" min="0" max="99999" required step="1" id="pw-input" placeholder="如 120"></label>
+    <label>结晶单质<input type="number" inputmode="numeric" min="0" max="480" step="1" id="pw-stock" placeholder="0 – 480"></label>
+    <button class="tw-cta" type="submit">记录</button>
+    <button id="pw-cancel" type="button" class="tw-link" hidden>取消</button>
+  </form>
+  <div id="pw-recorded" hidden>
+    <div class="pw-spends">
+      <button type="button" data-use="40" aria-label="记录消耗 40 波片">−40</button>
+      <button type="button" data-use="60" aria-label="记录消耗 60 波片">−60</button>
+      <button type="button" data-use="-60" aria-label="记录补充 60 波片">+60</button>
+      <button type="button" class="tw-link" id="pw-edit">重新录入</button>
+    </div>
+    <div class="pw-look"><label>预计<select id="pw-hours" aria-label="预测时刻"><option value="4">4 小时后</option><option value="8" selected>8 小时后</option><option value="12">12 小时后</option><option value="24">24 小时后</option><option value="reset">下次 04:00</option></select></label>
+      <span id="pw-future"></span></div>
+  </div>
+  <div class="pw-footer">
+    <details><summary>恢复规则与估算说明</summary>
+      <p>每 6 分钟恢复 1 波片，自然上限 240。满后每 12 分钟储存 1 结晶单质，最多 480，可等量换回波片。手动补充超过 240 的部分会保留。</p>
+      <p>按录入时刚恢复 1 点估算，实际可能早几分钟。消耗或补充后请手动更新，快捷按钮只改这里的记录。<a class="tw-link" href="https://www.taptap.cn/moment/569948927944557142" target="_blank" rel="noopener noreferrer">官方溢存说明 ↗</a></p>
+    </details>
+    <button type="button" id="pw-undo" hidden>撤销</button>
+    <button type="button" id="pw-clear" hidden>清除记录</button>
+  </div>
+  <p class="pw-status" id="pw-status" role="status"></p>
+</section>

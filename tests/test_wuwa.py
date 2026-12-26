@@ -27,7 +27,17 @@ def test_page(client):
     assert len(ids) == len(set(ids))
     doc = json.loads(tree.get_element_by_id("tide-data").text)
     assert doc["name"] in tree.xpath("string(//title)")
-    assert len(tree.xpath('//a[@data-tab]')) == 5
+    assert tree.xpath('//a[@data-tab]/@data-tab') == ["today", "calendar", "banners", "plan", "play", "archive"]
+    assert all(tree.get_element_by_id(i) is not None for i in tree.xpath('//a[@data-tab]/@aria-controls'))
+    assert not tree.xpath('//script[starts-with(@src, "/static/wuwa-play")]')
+    game = tree.get_element_by_id("tide-play").get("data-file")
+    assert game.startswith("/static/wuwa-play.js?v=") and client.get(game).status_code == 200
+    assert "pw-input" in ids and "tp-pool" in ids and "tr-face" in ids
+    assert not tree.xpath('//video | //audio | //iframe')
+    assert len(tree.xpath('//select[@id="tp-pool"]/optgroup/option')) == 6
+    assert "露西" not in tree.get_element_by_id("tp-pool").text_content()
+    assert all("immutable" in client.get(p).headers.get("cache-control", "") for p in
+               tree.xpath('//script[starts-with(@src, "/static/wuwa")]/@src | //link[starts-with(@href, "/static/wuwa")]/@href'))
     assert tree.xpath('//img[@src=$url]', url=doc["cover"])
     assert all(client.get(p).status_code == 200 for p in
                tree.xpath('//script[starts-with(@src, "/static/wuwa")]/@src | //link[starts-with(@href, "/static/wuwa")]/@href'))
@@ -129,3 +139,23 @@ def test_refresh_never_discards_data(client,monkeypatch):
     with pytest.raises(ValueError):
         w.refresh_news()
     assert w.NEWS.read_bytes() == old
+
+
+def test_signin_and_daily_events():
+    events = {e["id"]: e for e in w.calendar()["events"]}
+    signins = [events[key] for key in ("v4-login", "v4-shell")]
+    assert signins[1]["start"] == events["v4-phase1"]["end"] + 1
+    assert signins[0]["end"] == signins[1]["end"]
+    for entry in signins:
+        assert len(entry["gifts"]) == entry["days"] == 7
+        assert entry["table"].startswith("https://nod.wiki/")
+    assert [g.get("tickets", 0) for g in signins[0]["gifts"]] == [0, 0, 2, 0, 0, 0, 3]
+    assert [g.get("stars", 0) for g in signins[1]["gifts"]] == [200, 0, 300, 0, 300, 0, 0]
+    assert events["v4-sim-double"]["end"] == events["v4-photo"]["end"]
+    assert events["v4-echo-double"]["end"] == signins[1]["end"]
+    for key in ("v4-sim-double", "v4-echo-double"):
+        assert events[key]["end"] + 1 - events[key]["start"] == 7 * 86400000
+        assert events[key]["daily"] is True
+    cal = w.icalendar("v4-sim-double,v4-echo-double,v4-radio")
+    assert cal.count(b"BEGIN:VEVENT") == 3 and b"VALARM" not in cal
+    assert b"DTSTART:20270106T200000Z" in cal and b"DTEND:20270131T200000Z" in cal

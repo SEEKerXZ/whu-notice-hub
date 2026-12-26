@@ -26,50 +26,113 @@
   };
   const countdown = e => status(e)==='next' ? '距开启 '+eta(e.start-now()) :
     status(e)==='past' ? '已结束' : e.end ? '剩余 '+eta(e.end+1-now()) : until(e);
+  const M=window.TideMath,signins=events.filter(e=>e.days);
   const key = 'wave:wuwa:'+data.version+':tasks:1';
   let state = {}, current = '', filter='live', snapshot='', detailId='', charIndex=0;
+  function emit(){window.dispatchEvent(new CustomEvent('tide:state'))}
+  function roll(){
+    const d=day(),w=monday();
+    if(state.day!==d){state.day=d;state.daily=[]}
+    if(state.week!==w){state.week=w;state.weekly=[];state.raid=0}
+  }
   function loadState() {
     try { state = JSON.parse(localStorage.getItem(key) || '{}') || {}; }
     catch { unavailable(); }
-    if (!state || typeof state!=='object'||Array.isArray(state)) state={};
-    for (const k of ['kept','done','hidden','login']) if (!Array.isArray(state[k])) state[k]=[];
-    if (state.day !== day()) {state.daily=[];state.day=day()}
-    if (state.week !== monday()) {state.weekly=[];state.week=monday()}
-    for (const k of ['daily','weekly']) if(!Array.isArray(state[k]))state[k]=[];
+    if(!state||typeof state!=='object'||Array.isArray(state))state={};
+    for(const k of ['kept','done','hidden','login','daily','weekly']){
+      if(!Array.isArray(state[k]))state[k]=[];
+    }
+    roll();
+    if(!Number.isInteger(state.raid)||state.raid<0||state.raid>3)state.raid=state.weekly.includes('raid')?3:0;
+    if(!state.signs||typeof state.signs!=='object'||Array.isArray(state.signs))state.signs={};
+    // Previous releases kept a single array of game days for the first login event.
+    if(!state.signs['v4-login']&&state.login.length){
+      const used=new Set(state.login.filter(n=>Number.isInteger(n)&&n<=day()));
+      state.signs['v4-login']={count:Math.min(7,used.size),last:used.has(day())?day():null};
+    }
   }
   function unavailable() {
     $('storage').textContent='浏览器存储不可用，本页操作仅在本次访问中有效。';
   }
   function save() {
     try {localStorage.setItem(key,JSON.stringify(state))} catch {unavailable()}
+    emit();
   }
   function toggle(k,id) {
     state[k]=state[k].includes(id)?state[k].filter(v=>v!==id):state[k].concat(id);
     save();
   }
+  function signed(e){return M.progress(e,state.signs[e.id],now())}
+  function slotText(e,p=signed(e)){
+    if(!p.left)return '奖励已全部领取';
+    if(status(e)==='past')return '签到已结束';
+    if(p.slots<p.left)return '剩 '+p.slots+' 次机会，最多可领到第 '+(p.count+p.slots)+' 天';
+    const date=new Date(p.lastStart*DAY);
+    return '最晚从 '+(date.getUTCMonth()+1)+' 月 '+date.getUTCDate()+' 日起连续签到 '+p.left+' 天 · 04:00 换日';
+  }
+  function setSign(e,count,today){
+    if(!e?.days||status(e)!=='live'||!Number.isInteger(count))return;
+    const p=signed(e);
+    count=Math.min(p.max,Math.max(0,count));
+    state.signs[e.id]={count,last:count&&(today||count===day()-M.startOf(e)+1)?day():null};
+    state.done=state.done.filter(id=>id!==e.id);
+    save();checks();agenda();
+  }
+  function toggleSign(e){
+    const p=signed(e);
+    if(!p.today&&!p.left)return;
+    setSign(e,p.count+(p.today?-1:1),!p.today);
+  }
   const manual = [
     ['active','daily','领取活跃度奖励','活跃度达到 100 · 60 星声'],
-    ['plates','daily','安排结晶波片','检查剩余波片与培养材料'],
-    ['raid','weekly','战歌重奏','每周 3 次奖励机会 · 周一刷新']
+    ['plates','daily','安排结晶波片','用波片时钟查看回满时间'],
+    ['raid','weekly','战歌重奏','共享 3 次奖励 · 每次 60 波片'],
+    ['tour','weekly','周度游历','千道门扉与幻梦游园共享进度']
   ];
   function tasks() {
     const a=manual.slice();
-    const login=events.find(e=>e.days&&status(e)==='live');
-    if(login && (state.login.length<login.days || state.login.includes(day())))
-      a.splice(1,0,[login.id,'login',login.title+'签到','已记录 '+state.login.length+' / '+login.days+' 天']);
+    for(const e of events.filter(e=>e.daily&&status(e)==='live'))
+      a.splice(1,0,[e.id,'daily',e.title,e.subtitle]);
+    for(const e of signins.filter(e=>status(e)==='live').reverse()){
+      const p=signed(e);
+      if(!p.left&&!p.today)continue;
+      const reward=e.gifts?.[p.count-Number(p.today)]?.name;
+      a.splice(1,0,[e.id,'login',e.title+'签到',p.count+' / '+e.days+' 天 · '+(p.today?'已领 ':'下一份 ')+(reward||'签到奖励')]);
+    }
     return a;
   }
+  const dailyDone=id=>state.day===day()&&state.daily.includes(id);
   function checks() {
     const rows=tasks().filter(x=>!state.hidden.includes(x[0]));
     let done=0;
     $('tasks').innerHTML=rows.map(([id,k,title,help])=>{
-      const on=state[k].includes(k==='login'?day():id);
+      if(id==='raid'){
+        done+=Number(state.raid===3);
+        return '<div class="tw-task tw-week"><span><b>战歌重奏</b><small>每周一刷新 · 每次 60 波片</small></span>'+
+          '<div class="tw-counter" role="group" aria-label="本周战歌重奏领奖次数">'+
+          '<button type="button" data-raid="-1" aria-label="减少一次战歌重奏" '+(!state.raid?'disabled':'')+'>−</button>'+
+          '<output>'+state.raid+' / 3</output><button type="button" data-raid="1" aria-label="增加一次战歌重奏" '+(state.raid===3?'disabled':'')+'>+</button></div></div>';
+      }
+      const on=k==='login'?signed(byId(id)).today:state[k].includes(id);
       done+=Number(on);
-      return '<label class="tw-task"><input type="checkbox" data-task="'+id+'" '+(on?'checked':'')+'><span><b>'+esc(title)+'</b><small>'+esc(help)+'</small></span><em>'+(k==='weekly'?'本周':'今日')+'</em></label>';
-    }).join('') || '<p class="tw-empty">可在管理待办中选回要跟踪的项目。</p>';
+      const tail=k==='login'?'<button class="tw-sign-more" type="button" data-detail="'+id+'" aria-label="查看'+esc(byId(id).title)+'签到进度">进度 ›</button>':
+        '<em>'+(k==='weekly'?'本周':'今日')+'</em>';
+      return '<div class="tw-task"><label><input type="checkbox" data-task="'+id+'" '+(on?'checked':'')+'><span><b>'+esc(title)+'</b><small>'+esc(help)+'</small></span></label>'+tail+'</div>';
+    }).join('')||'<p class="tw-empty">可在管理待办中选回要跟踪的项目。</p>';
     $('score').textContent=done+' / '+rows.length+(done===rows.length&&done?' · 已完成':'');
     $('done').style.transform='scaleX('+(rows.length?done/rows.length:0)+')';
-    $('reset').textContent='距每日刷新 '+eta((day()+1)*DAY+RESET-ZONE-now());
+    $('reset').textContent='距每日刷新 '+eta(M.reset(day()+1)-now());
+  }
+  function signPanel(e){
+    const p=signed(e),live=status(e)==='live';
+    const days=Array.from({length:e.days},(_,i)=>'<li data-got="'+(i<p.count)+'"><span>第 '+(i+1)+' 天</span><b>'+esc(e.gifts?.[i]?.name||'登录奖励')+'</b><em>'+(i<p.count?'已领':i===p.count?'下一个':'')+'</em></li>').join('');
+    return '<div class="tw-sign"><div class="tw-line"><b>签到进度</b><strong>'+p.count+' / '+e.days+' 天</strong></div>'+
+      '<p>'+slotText(e,p)+'</p><ol>'+days+'</ol>'+
+      (live?'<div class="tw-line tw-correct"><label>已领天数<select aria-label="校正累计签到天数" data-sign-count="'+e.id+'">'+
+        Array.from({length:p.max+1},(_,i)=>'<option value="'+i+'" '+(p.count===i?'selected':'')+'>'+i+' 天</option>').join('')+'</select></label>'+
+        '<button class="tw-light" type="button" data-sign="'+e.id+'" '+(!p.today&&!p.left?'disabled':'')+'>'+(p.today?'撤销今日签到':p.left?'记录今日签到':'已全部领取')+'</button></div>'+
+        '<p>先校正累计天数，再核对今天是否已领。只记录进度，不会代领。</p>':'')+
+        '<p>逐日奖励参考社区整理的 <a class="tw-link" href="'+esc(e.table)+'" target="_blank" rel="noopener noreferrer">奖励表 ↗</a>，以国服实际发放为准。</p></div>';
   }
   function star(e) {
     const saved=state.kept.includes(e.id);
@@ -100,21 +163,30 @@
       '<div class="tw-portraits">'+pictures(e,true)+'</div></section>').join('');
   }
   const picked = e => state.kept.includes(e.id);
-  const checked = e => state.done.includes(e.id);
+  const checked=e=>e.days?!signed(e).left:e.daily?dailyDone(e.id):state.done.includes(e.id);
   const deadline = e => e.end ?? Infinity;
   function agenda() {
     const urgent=events.filter(e=>status(e)==='live'&&!checked(e)&&e.end&&e.end-now()<DAY);
     $('urgent').textContent=urgent.length?urgent.length+' 项将在 24 小时内截止':'未来 24 小时没有待办活动截止';
-    const rows=events.filter(e=>filter==='keep'?picked(e):status(e)===filter).sort((a,b)=>
+    const clean=s=>s.toLowerCase().replace(/[\s・·。]/g,'');
+    const term=clean($('query').value);
+    const rows=events.filter(e=>{
+      if($('undone').checked&&checked(e))return false;
+      if(term)return clean([e.title,e.subtitle,e.code,e.info,...(e.chars||[]).flatMap(c=>[c.name,c.weapon,c.pool])].join(' ')).includes(term);
+      return filter==='keep'?picked(e):status(e)===filter;
+    }).sort((a,b)=>
+      (term?(status(a)==='past')-(status(b)==='past'):0) ||
       (filter==='keep' ? (status(a)==='past')-(status(b)==='past') : 0) ||
       checked(a)-checked(b) || picked(b)-picked(a) ||
       (filter==='next'?a.start-b.start:filter==='past'?b.end-a.end:deadline(a)-deadline(b)));
-    root.querySelectorAll('[data-group]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.group===filter)));
+    $('result-count').textContent=rows.length+' 项日程';
+    $('query').closest('.tw-tools').classList.toggle('tw-seeking',!!term);
+    root.querySelectorAll('[data-group]').forEach(b=>b.setAttribute('aria-pressed',String(!term&&b.dataset.group===filter)));
     $('list').innerHTML=rows.map(e=>'<article class="tw-row" data-kind="'+e.kind+'" data-done="'+checked(e)+'">'+
-      '<button class="tw-open" type="button" data-detail="'+e.id+'"><span class="tw-kind">'+(checked(e)?'已完成':labels[e.kind])+'</span>'+
-      '<strong>'+esc(e.title)+'</strong><small>'+esc(e.subtitle)+'</small>'+
+      '<button class="tw-open" type="button" data-detail="'+e.id+'"><span class="tw-kind">'+(checked(e)?(e.daily?'今日完成':'已完成'):labels[e.kind])+'</span>'+
+      '<strong>'+esc(e.title)+'</strong><small>'+(e.days?signed(e).count+' / '+e.days+' 天 · ':'')+esc(e.subtitle)+'</small>'+
       '<span class="tw-time '+(urgent.includes(e)?'tw-soon':'')+'">'+(status(e)==='next'?at(e.start)+' 开启':status(e)==='past'?'已结束 · '+md(e.end):until(e))+'</span></button>'+
-      star(e)+'</article>').join('') || '<p class="tw-empty">'+(filter==='keep'?'点击活动或卡池旁的星标，收藏后会出现在这里。':'暂无符合条件的活动。')+'</p>';
+      star(e)+'</article>').join('') || '<p class="tw-empty">'+(term?'没有匹配的日程，试试其他关键词。':filter==='keep'?'点击活动或卡池旁的星标，收藏后会出现在这里。':'暂无符合条件的活动。')+'</p>';
   }
   function modal(markup,mode) {
     dialog.dataset.mode=mode;
@@ -135,10 +207,11 @@
         :'<p class="tw-sub">'+esc(e.subtitle)+'</p>')+
       '<div class="tw-period"><strong class="tw-clock" data-clock="'+id+'">'+countdown(e)+'</strong><p>'+range(e)+' · 国服</p></div>'+
       '<p class="tw-description">'+esc(e.info)+'</p>'+
+      (e.days?signPanel(e):'')+
       (e.code?'<div class="tw-code"><code>'+esc(e.code)+'</code><button type="button" data-copy="'+e.code+'">复制兑换码</button></div>':'')+
       '<div class="tw-actions">'+
       (c&&e.phase!=='联动'&&status(e)!=='past'?'<button type="button" class="tw-cta" data-target="'+id+'" data-index="'+index+'">规划抽取</button>':'')+
-      (!c&&['live','always'].includes(status(e))?'<button type="button" class="tw-cta" data-finish="'+id+'">'+(checked(e)?'撤销完成':'标记完成')+'</button>':'')+
+      (!c&&!e.days&&['live','always'].includes(status(e))?'<button type="button" class="tw-cta" data-finish="'+id+'">'+(checked(e)?'撤销完成':e.daily?'标记今日完成':'标记完成')+'</button>':'')+
       (e.end?'<a class="tw-light" href="/wuwa/calendar.ics?event='+id+'">导出日历</a>':'')+
       '</div><p class="tw-sources">'+external(c?.name==='丽贝卡'?data.sources.rebecca:e.source,'官方公告')+
       (e.url?external(e.url,'参与活动'):'')+(c?external(c.credit,'图片来源'):'')+'</p></div>';
@@ -146,7 +219,7 @@
   }
   function manage() {
     detailId='';
-    modal('<div class="tw-details"><h2 id="tw-d-title">管理待办</h2><p class="tw-description">勾选要显示的事项。每日 04:00 和每周一 04:00 按国服时间刷新，签到进度只记录你勾选过的日期。</p>'+
+    modal('<div class="tw-details"><h2 id="tw-d-title">管理待办</h2><p class="tw-description">勾选要显示的事项。每日 04:00 和每周一 04:00 按国服时间刷新，签到与周本次数可手动校正，隐藏事项会保留原进度。</p>'+
       tasks().map(([id,k,title])=>'<label class="tw-task"><input type="checkbox" data-show="'+id+'" '+(state.hidden.includes(id)?'':'checked')+'><b>'+esc(title)+'</b></label>').join('')+
       '<div class="tw-actions"><button type="button" data-close class="tw-cta">完成</button></div></div>','manage');
   }
@@ -168,13 +241,32 @@
       '<div class="tw-gallery"><div class="tw-switch"><button type="button" data-pic="cover" aria-pressed="'+!scene+'">版本海报</button>'+
       '<button type="button" data-pic="scene" aria-pressed="'+scene+'">版本场景</button></div>'+external(scene?data.sources.official:data.sources.art,'官方来源')+'</div>','cover');
   }
+  let playScript=null;
+  function loadGame(){
+    const panel=document.getElementById('tide-play');
+    if(playScript||panel.dataset.trInit)return;
+    const retry=document.getElementById('tr-action');
+    retry.disabled=true;
+    retry.textContent='加载仪表中…';
+    const script=document.createElement('script');
+    script.src=panel.dataset.file;
+    script.onerror=()=>{
+      script.remove();playScript=null;
+      retry.disabled=false;retry.textContent='重新加载';
+      document.getElementById('tr-message').textContent='仪表加载失败，请检查网络后重试。';
+      retry.addEventListener('click',loadGame,{once:true});
+    };
+    playScript=script;
+    document.head.append(script);
+  }
   function switchView(view,jump=false) {
-    if(!['today','banners','calendar','plan','archive'].includes(view))view='today';
+    if(!['today','banners','calendar','plan','archive','play'].includes(view))view='today';
     current=view;
     root.querySelectorAll('.tide-view').forEach(b=>b.hidden=b.id!=='tide-'+current);
     root.querySelectorAll('[data-tab]').forEach(b=>{
       if(b.dataset.tab===view)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
     });
+    if(view==='play')loadGame();
     if(view==='banners'&&!$('pools').children.length)showPools();
     if(view==='today'){checks();highlights();agenda()}
     window.dispatchEvent(new CustomEvent('tide:view',{detail:{view}}));
@@ -211,7 +303,23 @@
     if(d.pic){cover(d.pic==='scene');focusOn('#tw-dialog [data-pic="'+d.pic+'"]')}
     if(d.close!==undefined)dialog.close();
     if(d.manage!==undefined)manage();
-    if(d.group){filter=d.group;agenda()}
+    if(d.group){filter=d.group;$('query').value='';agenda()}
+    if(d.raid){
+      roll();
+      state.raid=Math.max(0,Math.min(3,state.raid+Number(d.raid)));
+      state.weekly=state.weekly.filter(k=>k!=='raid');
+      if(state.raid===3)state.weekly.push('raid');
+      save();checks();
+      focusOn('[data-raid="'+(state.raid===3?-1:state.raid===0?1:d.raid)+'"]');
+    }
+    if(d.sign){
+      const item=byId(d.sign);
+      if(!item?.days||status(item)!=='live')return;
+      const top=dialog.scrollTop;
+      toggleSign(item);openDetail(item.id);
+      dialog.scrollTop=top;
+      focusOn('[data-sign="'+item.id+'"]');
+    }
     if(d.detail){
       const inside=dialog.open;
       openDetail(d.detail,+d.index||0);
@@ -223,17 +331,26 @@
       root.querySelectorAll('[data-star="'+d.star+'"]').forEach(el=>el.outerHTML=star(byId(d.star)));
       agenda();
       if(dialog.open)focusOn('#tw-dialog .tw-star');
-      else if(section)focusOn('#'+section+' [data-star="'+d.star+'"]');
+      else if(section){
+        const target=document.querySelector('#'+section+' [data-star="'+d.star+'"]');
+        (target||root.querySelector('[data-group="keep"]')).focus({preventScroll:true});
+      }
     }
     if(d.finish){
-      toggle('done',d.finish);dialog.close();agenda();
-      focusOn('#tw-list [data-detail="'+d.finish+'"]');
+      const item=byId(d.finish);
+      if(!item||item.days||!['live','always'].includes(status(item)))return;
+      roll();toggle(item.daily?'daily':'done',d.finish);
+      dialog.close();agenda();checks();
+      if(current==='today'){
+        const target=root.querySelector('#tw-list [data-detail="'+d.finish+'"]');
+        (target||$('undone')).focus({preventScroll:true});
+      }
     }
     if(d.target){
       const e=byId(d.target);
       dialog.close();
       go('plan');
-      window.dispatchEvent(new CustomEvent('tide:target',{detail:{name:e.chars[+d.index].name,end:e.end}}));
+      window.dispatchEvent(new CustomEvent('tide:target',{detail:{name:e.chars[+d.index].name,weapon:e.chars[+d.index].weapon,id:e.id,end:e.end}}));
     }
     if(d.copy){
       try {await navigator.clipboard.writeText(d.copy);b.textContent='已复制'}
@@ -246,11 +363,24 @@
     if(d.task){
       const task=tasks().find(x=>x[0]===d.task);
       if(!task)return;
-      const k=task[1];toggle(k,k==='login'?day():d.task);checks();
+      roll();
+      const k=task[1];
+      if(k==='login')toggleSign(byId(d.task));
+      else{toggle(k,d.task);checks();agenda()}
       focusOn('[data-task="'+d.task+'"]');
     }
     if(d.show){toggle('hidden',d.show);checks()}
+    if(d.signCount){
+      const e=byId(d.signCount);
+      if(!e?.days)return;
+      const top=dialog.scrollTop;
+      setSign(e,Number(ev.target.value),signed(e).today);
+      openDetail(e.id);dialog.scrollTop=top;
+      focusOn('[data-sign-count="'+e.id+'"]');
+    }
   });
+  $('undone').addEventListener('change',agenda);
+  $('query').addEventListener('input',agenda);
   $('search').addEventListener('input',ev=>{
     let matches=0;
     const normalize=s=>s.toLowerCase().replace(/[\s・·。]/g,'');
@@ -265,11 +395,11 @@
   function refresh() {
     const d=new Date(now()+ZONE);
     $('date').textContent=(d.getUTCMonth()+1)+' 月 '+d.getUTCDate()+' 日 · 周'+'日一二三四五六'[d.getUTCDay()];
+    $('zone').textContent=d.getUTCHours()<4?'国服 04:00 前仍属上一游戏日':'国服时间 · UTC+8';
     const sig=events.map(status).join('|')+'/'+day()+'/'+events.filter(e=>e.end&&e.end-now()<DAY).length;
     if(sig!==snapshot){
       if(state.day!==day()||state.week!==monday()) {
-        state.day=day();state.daily=[];
-        if(state.week!==monday()){state.week=monday();state.weekly=[]}
+        roll();save();
       }
       if(snapshot) {
         checks();agenda();
@@ -277,6 +407,7 @@
         if(dialog.open && detailId)openDetail(detailId,charIndex);
       }
       snapshot=sig;
+      emit();
     }
     highlights();
     $('reset').textContent='距每日刷新 '+eta((day()+1)*DAY+RESET-ZONE-now());
@@ -287,9 +418,19 @@
     clearTimeout(timer);
     if(!document.hidden){refresh();timer=setTimeout(tick,60010-now()%60000)}
   }
-  window.Tide={events,now,open:openDetail};
+  window.Tide={events,now,open:openDetail,checked,picked,
+    progress:()=>({signs:state.signs,claimed:dailyDone('active')}),
+    claim(on){
+      roll();
+      if(dailyDone('active')!==on){toggle('daily','active');checks()}
+    }
+  };
   window.addEventListener('storage',event=>{
-    if(event.key===key||event.key===null){loadState();checks();agenda();if($('pools').children.length)showPools()}
+    if(event.key===key||event.key===null){
+      loadState();checks();agenda();emit();
+      if($('pools').children.length)showPools();
+      if(dialog.open&&detailId)openDetail(detailId,charIndex);
+    }
   });
   window.addEventListener('hashchange',()=>{if(dialog.open)dialog.close();switchView(location.hash.slice(1),true)});
   document.addEventListener('visibilitychange',tick);
