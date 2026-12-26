@@ -1,158 +1,98 @@
 {% extends "base.html" %}
+{% block styles %}
+  <link rel="stylesheet" href="/static/intro.css?v=home3">
+{% endblock %}
 {% block content %}
-
-<section class="hero-ed">
-  <div>
-    <div class="kicker">资料学习 · 修远Eker的Wave · 个人自用信息站</div>
-    <h1>今天想看<em>点什么</em>？</h1>
-    <p class="lede">通知、视频、项目、工具、Benchmark 与小说——个人自用的内容入口。所有通知只保留标题与概览，正文一律跳原文。</p>
-    <form class="search" method="get" action="/notices" autocomplete="off">
-      <input type="text" name="q" id="searchInput" placeholder="搜索通知，如「奖学金」「推免」…" autocomplete="off">
-      <button type="submit">搜索</button>
+<div class="tour">
+  {% include "intro.html" %}
+  <div class="home-content shell" id="explore" tabindex="-1">
+<section class="welcome" aria-labelledby="welcome-title">
+  <div class="welcome-copy">
+    <h1 id="welcome-title">今天想看点什么？</h1>
+    <p>武汉大学公开通知与我的学习收藏。</p>
+    <form class="search" action="/notices" method="get" role="search" autocomplete="off">
+      {{ lens() }}
+      <input type="search" id="searchInput" name="q" placeholder="搜索通知，如奖学金、选课" aria-label="搜索通知" aria-controls="searchPop" aria-expanded="false">
+      <button type="submit" class="submit">搜索</button>
       <div class="search-pop" id="searchPop" hidden>
-        <div class="sp-sec">
-          <div class="sp-title">最近搜索</div>
-          <div class="sp-chips" id="recentSearches"></div>
-        </div>
-        <div class="sp-sec">
-          <div class="sp-title">最新通知</div>
-          <ul class="sp-list">
-            {% for n in latest %}
-              <li><a href="/notice/{{ n.id }}">{{ n.title }}</a><span>{{ (n.published_at or n.first_seen_at)[5:10] }}</span></li>
-            {% endfor %}
-          </ul>
-        </div>
+        <div class="sp-chips" data-recent></div>
+        {% if latest %}<div class="sp-title">最新通知</div>
+        {% for n in latest %}
+        <a href="/notice/{{ n.id }}"><span>{{ n.title }}</span><time>{{ (n.published_at or n.first_seen_at)[5:10] }}</time></a>
+        {% endfor %}{% endif %}
       </div>
     </form>
-    <div class="date-line">今日新增 {{ overview.today_new }} 条 · 7 天内截止 {{ overview.upcoming }} 条 · 共 {{ total }} 条</div>
-  </div>
-  <aside class="hero-side">
-    <div class="hs-head">
-      <div class="label">本期速览</div>
-      <span class="hs-badge">LIVE</span>
+    <div class="welcome-meta">
+      <span title="按通知发布日期统计">今日新增 {{ overview.today_new }} 条</span>
+      <a href="/notices?deadline=1">7 天内截止 {{ overview.upcoming }} 条</a>
+      <span>每小时更新</span>
     </div>
-    <div class="hs-stats">
-      <div class="hs-row"><span class="hs-k">累计通知</span><span class="hs-v">{{ total }}</span></div>
-      <div class="hs-row hot"><span class="hs-k">今日新增</span><span class="hs-v">{{ overview.today_new }}</span></div>
-      <div class="hs-row"><span class="hs-k">7 天内截止</span><span class="hs-v"><a href="/notices?deadline=1">{{ overview.upcoming }}</a></span></div>
-      <div class="hs-row"><span class="hs-k">视频推荐</span><span class="hs-v">{{ videos|length }}<small>个</small></span></div>
-      <div class="hs-row"><span class="hs-k">项目分享</span><span class="hs-v">{{ projects|length }}<small>个</small></span></div>
-      <div class="hs-row"><span class="hs-k">便捷工具</span><span class="hs-v">{{ tools|length }}<small>个</small></span></div>
-      <div class="hs-row"><span class="hs-k">AI Benchmark</span><span class="hs-v">{{ rating_count }}<small>条</small></span></div>
-      <div class="hs-row"><span class="hs-k">手机芯片</span><span class="hs-v"><a href="/soc">{{ soc_count }}</a><small>款</small></span></div>
-      <div class="hs-row"><span class="hs-k">小说连载</span><span class="hs-v"><a href="/novel">{{ novel_count }}</a><small>章</small></span></div>
+  </div>
+  <img class="wave-art" alt="" width="640" height="320" src="/static/wave-lines.svg?v=20261226" fetchpriority="high">
+</section>
+
+{% macro shortcut(link, title, qty, art, group, first=false) %}
+<a href="{{ link }}" class="shortcut" data-topic="{{ group }}"{% if first %} id="part-{{ group }}"{% endif %}>
+  <svg viewBox="0 0 36 36" width="36" height="36" aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.85">{{ art|safe }}</svg>
+  <span>{{ title }}</span><small>{{ qty }}</small>
+</a>
+{% endmacro %}
+<nav class="shortcuts" aria-label="七个板块">
+  {{ shortcut('/notices','通知聚合',total ~ ' 条','<path d="M5 26c0-3 3.5-3.4 3.5-9.5V14a9.5 9.5 0 0 1 19 0v2.5c0 6.1 3.5 6.5 3.5 9.5 0 .7-.5 1-1.4 1H6.4C5.5 27 5 26.7 5 26Z"/><path d="M14.6 30.2a4.1 4.1 0 0 0 6.8 0M18 4V2.8"/>', 'news', true) }}
+  {{ shortcut('/videos','视频推荐',videos|length ~ ' 个','<rect x="2.8" y="6.4" width="30.4" height="23.2" rx="5.7"/><path d="M15 12.9 23 18l-8 5.1Z" fill="currentColor" stroke-width="1.4"/>', 'study', true) }}
+  {{ shortcut('/projects','项目分享',projects|length ~ ' 个','<path d="M3 11V9.5A3.5 3.5 0 0 1 6.5 6H13c3.5 0 3.8 4 7 4h9.5A3.5 3.5 0 0 1 33 13.5v13a3.5 3.5 0 0 1-3.5 3.5h-23A3.5 3.5 0 0 1 3 26.5V11ZM3 14h30"/>', 'study') }}
+  {{ shortcut('/tools','便捷工具',tools|length ~ ' 个','<rect x="4" y="4" width="11.1" height="11.1" rx="3"/><rect x="4" y="20.9" width="11.1" height="11.1" rx="3"/><rect x="20.9" y="20.9" width="11.1" height="11.1" rx="3"/><path d="M26.4 4v11.1M20.9 9.5H32"/>', 'study') }}
+  {{ shortcut('/ratings','AI Benchmark',rating_count ~ ' 款模型','<path d="M15.2 6.4C17.2 16.5 17.8 17 28 19.4 17.8 21.5 17.2 22 15.2 32.5 13 22 12.4 21.5 2.6 19.4 12.4 17 13 16.5 15.2 6.4Z"/><path d="M27.3 2.5c.9 4.8 1.4 5.2 6.1 6.2-4.7.9-5.2 1.4-6.1 6.1-1-4.7-1.4-5.2-6.2-6.1 4.8-1 5.2-1.4 6.2-6.2Z"/>', 'bench', true) }}
+  {{ shortcut('/soc','手机芯片',soc_count ~ ' 款','<rect x="6.5" y="6.5" width="23" height="23" rx="4.6"/><rect x="12.6" y="12.6" width="10.8" height="10.8" rx="2"/><path d="M12 3v3m6-3v3m6-3v3M12 30v3m6-3v3m6-3v3M3 12h3m-3 6h3m-3 6h3m24-12h3m-3 6h3m-3 6h3"/>', 'bench') }}
+  {{ shortcut('/novel','小说连载',novel_count ~ ' 章','<path d="M18 8Q11 3 3 6.4v22Q11 25 18 30q7-5 15-1.6v-22Q25 3 18 8Zm0 0v22"/>', 'book', true) }}
+</nav>
+
+<div class="news-columns{% if not overview.important %} single{% endif %}">
+  <section aria-labelledby="latest-heading">
+    <div class="sec-head">
+      <h2 id="latest-heading">最新收录</h2>
+      <a class="sub-link" href="/notices">全部通知 <span aria-hidden="true">›</span></a>
     </div>
-    <div class="hs-note">数据每 60 分钟自动更新 · 只收录我关注的内容</div>
-  </aside>
-</section>
-
-<section class="sec">
-  <div class="sec-head"><h2>目录</h2><span class="more">七个板块</span></div>
-  <div class="chapters">
-    <a class="chapter" href="/notices" data-sec="notices">
-      <span class="num">01</span>
-      <span class="name">通知聚合</span>
-      <span class="desc">官网 · 学院 · 信息公开网，只收我关注的内容，自动去重分档</span>
-      <span class="count">{{ total }} 条 →</span>
-    </a>
-    <a class="chapter" href="/videos" data-sec="videos">
-      <span class="num">02</span>
-      <span class="name">视频推荐</span>
-      <span class="desc">公开课、讲座、技术分享，值得一看的整理</span>
-      <span class="count">{{ videos|length }} 个 →</span>
-    </a>
-    <a class="chapter" href="/projects" data-sec="projects">
-      <span class="num">03</span>
-      <span class="name">项目分享</span>
-      <span class="desc">自己收藏的一些项目和链接</span>
-      <span class="count">{{ projects|length }} 个 →</span>
-    </a>
-    <a class="chapter" href="/tools" data-sec="tools">
-      <span class="num">04</span>
-      <span class="name">便捷工具</span>
-      <span class="desc">通知检索、站内搜索、按月归档，以及后续要加的排版工具</span>
-      <span class="count">{{ tools|length }} 个 →</span>
-    </a>
-    <a class="chapter" href="/ratings" data-sec="ratings">
-      <span class="num">05</span>
-      <span class="name">AI Benchmark</span>
-      <span class="desc">同一套测试项，对比不同模型的基准成绩</span>
-      <span class="count">{{ rating_count }} 条 →</span>
-    </a>
-    <a class="chapter" href="/soc" data-sec="socs">
-      <span class="num">06</span>
-      <span class="name">手机芯片</span>
-      <span class="desc">综合、CPU、GPU 与能效，对比主流手机芯片的相对成绩</span>
-      <span class="count">{{ soc_count }} 款 →</span>
-    </a>
-    <a class="chapter" href="/novel" data-sec="novel">
-      <span class="num">07</span>
-      <span class="name">小说连载</span>
-      <span class="desc">《豪宇修仙传》全五卷 100 章，胡豪宇与混元道碑的修仙故事</span>
-      <span class="count">{{ novel_count }} 章 →</span>
-    </a>
-  </div>
-</section>
-
-{% if overview.important %}
-<section class="sec">
-  <div class="sec-head">
-    <h2>重点通知</h2>
-    <span class="more"><a href="/notices">查看全部 →</a></span>
-  </div>
-  <div class="mini-list">
-    {% for n in overview.important %}
-      <div class="mini">
-        <span class="level {{ n.importance|level_class }}">{{ n.importance|level_label }}</span>
-        <a href="/notice/{{ n.id }}">{{ n.title }}</a>
-        <span class="d">{{ n.published_at or '' }}</span>
-      </div>
-    {% endfor %}
-  </div>
-</section>
-{% endif %}
-
-{% if latest %}
-<section class="sec">
-  <div class="sec-head">
-    <h2>最新收录</h2>
-    <span class="more"><a href="/notices">更多 →</a></span>
-  </div>
-  <div class="stream">
-    {% for n in latest %}
+    <div class="stream">
+      {% for n in latest %}
       <article class="entry">
-        <div class="date">
-          <b>{{ (n.published_at or n.first_seen_at)[8:10] }}</b>
-          <span>{{ (n.published_at or n.first_seen_at)[5:7] }} 月</span>
-        </div>
+        {% set stamp = n.published_at or n.first_seen_at %}
+        <time class="date" datetime="{{ stamp[:10] }}"><b>{{ stamp[8:10] }}</b><span>{{ stamp[5:7]|int }} 月</span></time>
         <div class="body">
           <h3><a href="/notice/{{ n.id }}">{{ n.title }}</a></h3>
           <div class="meta">
-            <span class="level {{ n.importance|level_class }}">{{ n.importance|level_label }}</span>
-            <span class="tag">{{ n.category }}</span>
-            <span class="sep">·</span>
-            <span>{{ n.source_name or n.source_code }}</span>
-            <a class="origin" href="{{ n.url }}" target="_blank" rel="noopener" style="margin-left:auto">原文 ↗</a>
+            <span>{{ n.category }}</span><span class="sep">·</span><span>{{ n.source_name or n.source_code }}</span>
+            {% if n.restricted or 'content.jsp' in n.url or 'tzggnr.jsp' in n.url %}
+              {% if n.fallback_url %}<a class="origin" href="{{ n.fallback_url }}" target="_blank" rel="noopener">列表页 ↗</a>{% endif %}
+            {% else %}<a class="origin" href="{{ n.url }}" target="_blank" rel="noopener">原文 ↗</a>{% endif %}
           </div>
         </div>
       </article>
+      {% else %}<p class="empty">暂时没有通知</p>{% endfor %}
+    </div>
+  </section>
+  {% if overview.important %}
+  <section aria-labelledby="key-heading">
+    <div class="sec-head"><h2 id="key-heading">重点通知</h2><a class="sub-link" href="/notices?level=high">更多 <span aria-hidden="true">›</span></a></div>
+    {% for n in overview.important %}
+    <a class="important-link" href="/notice/{{ n.id }}">
+      <span class="pin-index">{{ '%02d'|format(loop.index) }}</span>
+      <span>{{ n.title }}<small>{{ n.published_at or '' }}</small></span>
+    </a>
     {% endfor %}
-  </div>
-</section>
-{% endif %}
+  </section>
+  {% endif %}
+</div>
 
-<section class="sec faq-sec" id="faq">
-  <div class="sec-head">
-    <h2>常见问题</h2>
-    <span class="more">关于这个自用小站的说明</span>
-  </div>
+<section class="faq-sec" id="faq">
+  <h2>常见问题</h2>
   <div class="faq">
     {% for item in faq %}
-      <details class="faq-item">
-        <summary><span class="faq-q">{{ item.q }}</span></summary>
-        <div class="faq-a">{{ item.a }}</div>
-      </details>
+    <details class="faq-item"><summary>{{ item.q }}</summary><div class="faq-a">{{ item.a }}</div></details>
     {% endfor %}
   </div>
 </section>
+  </div>
+</div>
+<script defer src="/static/intro.js?v=home3"></script>
 {% endblock %}

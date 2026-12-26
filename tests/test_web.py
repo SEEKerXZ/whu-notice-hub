@@ -259,4 +259,27 @@ def test_favicon_assets(client):
     assert ico.content.startswith(b"\x00\x00\x01\x00")
     manifest = client.get("/static/site.webmanifest").json()
     assert len(manifest["icons"]) == 2
-    assert manifest["theme_color"] == "#24006e"
+    assert manifest["theme_color"] == "#ffffff"
+    assert manifest["background_color"] == "#ffffff"
+
+
+def test_wave_shared_layout_and_static_files(client):
+    for page in ("/", "/notices", "/ratings", "/soc", "/novel", "/tools"):
+        html = client.get(page).text
+        assert 'name="theme-color" content="#ffffff"' in html
+        assert '/static/wave.css' in html and '/static/wave.js' in html
+        assert 'href="#main"' in html and 'aria-label="网站菜单"' in html
+        assert 'id="dots"' not in html
+    for asset in ("wave.css", "wave.js", "wave-lines.svg"):
+        resp = client.get("/static/" + asset)
+        assert resp.status_code == 200 and len(resp.content) > 500
+
+
+def test_wave_notice_filters_and_search(client):
+    home = client.get("/").text
+    assert 'id="searchInput"' in home and 'action="/notices"' in home
+    assert home.count('class="shortcut"') == 7
+    assert 'id="updateModal"' in home and 'data-dialog="updateModal"' in home
+    assert 'class="notice-body"' in client.get("/notices").text
+    filtered = client.get("/notices?q=选课").text
+    assert 'id="filter-keyword"' in filtered and 'value="选课"' in filtered

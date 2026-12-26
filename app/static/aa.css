@@ -1,0 +1,77 @@
+/* Intelligence Index — type and numbers are the primary visual hierarchy. */
+.aa {max-width:1030px;margin-inline:auto;font-variant-numeric:tabular-nums}
+.aa-top {padding-bottom:32px}
+.aa-byline,.aa-tools,.aa-caption,.aa-foot,.aa-search,.aa-axis {display:flex;align-items:center}
+.aa-byline,.aa-tools,.aa-foot {gap:14px 22px;flex-wrap:wrap}
+.aa-byline {margin-top:14px;line-height:1.4;gap:8px 18px;color:var(--muted)}
+.aa-byline time {font-size:.9rem}
+.aa-byline a {font-weight:500;color:var(--copy)}
+.aa-byline a span {font-size:1.06em}
+.aa-byline time::before {content:"";display:inline-block;height:.9em;border-left:1px solid #c8c8ce;margin-right:18px;vertical-align:-1px}
+.aa-tools,.aa-foot,.aa-axis {justify-content:space-between}
+.aa-tools {padding:4px 0 17px}
+.aa .rtab {font-weight:550;min-height:37px;padding-inline:18px}
+.aa .rtab span {margin-left:3px;font-size:.8rem;font-weight:450}
+.aa .rtab.active span {color:#e9e9ed}
+.aa-search {height:44px;padding:0 16px;gap:9px;color:var(--muted);border-radius:24px;border:1px solid var(--line);background:#fafafa}
+.aa-search svg {width:18px;height:18px;flex:none}
+.aa-search input {padding:0;min-width:0;width:210px;background:none;border:0;color:var(--ink);font-size:.93rem}
+.aa-search input:focus {outline:0}
+.aa-search:focus-within {box-shadow:0 0 0 3px #26354f12;border-color:#707074;background:white}
+.aa-caption {min-height:45px;gap:.7em;color:var(--muted);font-size:.86rem}
+.aa-caption>span+span::before {content:"·";margin-right:.7em}
+.aa .scale-toggle {margin-left:auto;min-height:32px;font-size:inherit;padding:0 12px}
+.aa table {width:100%;border-collapse:collapse;table-layout:fixed;text-align:left}
+.aa th,.aa td {padding:14px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+.aa th {font-weight:500}
+.aa thead th {font-size:.82rem;line-height:1.4;padding-block:11px;color:var(--copy);background:#f7f7f8}
+.aa th:first-child,.aa td:first-child {width:78px;text-align:center}
+.aa th:nth-child(2) {width:35%}
+.aa th:last-child,.aa td:last-child {text-align:right;padding-right:19px;width:100px;white-space:nowrap}
+.aa thead th:first-child {border-radius:13px 0 0 0}
+.aa thead th:last-child {border-radius:0 13px 0 0}
+.aa-axis {color:var(--muted);font-size:.8rem}
+.aa-place {display:inline-grid;place-items:center;height:31px;min-width:31px;font-size:.96rem;color:var(--muted);border-radius:50%}
+.aa-first {color:var(--ink);background:#f0f0f3;font-weight:650}
+.aa tbody tr:first-child .aa-place {color:#fff;background:var(--ink)}
+.aa tbody th a {display:block;line-height:1.42;overflow-wrap:anywhere}
+.aa-name {font-size:1.1rem;letter-spacing:-.02em;font-weight:625}
+.aa-setting {display:block;color:var(--muted);font-size:.81rem;margin-top:3px;font-weight:400}
+.aa-score {font-size:1.35rem;letter-spacing:-.03em;font-weight:625}
+.aa .lb-track {margin:0;height:9px;background:#efeff2}
+.aa .lb-fill {background:linear-gradient(90deg,#73757c,#4a4c53)}
+.aa tbody tr:first-child .lb-fill {background:var(--ink)}
+.aa-foot,.aa-empty {color:var(--muted);font-size:.88rem;padding-top:24px}
+.aa-empty {text-align:center;padding-block:64px;border-bottom:1px solid var(--line)}
+.aa-empty button,.aa-foot a:not(.sub-link),.aa-byline a:hover,.aa tbody th a:hover .aa-name {text-decoration:underline;text-underline-offset:3px}
+.aa-empty button {color:var(--ink);padding:5px 6px}
+@media (hover:hover) and (pointer:fine) {
+  .aa tbody tr:hover {background:#fafafa}
+  .aa a:hover {color:#000}
+  .aa tbody tr:hover .lb-fill {background:var(--ink)}
+}
+@media (max-width:850px) {
+  .aa th:nth-child(2) {width:40%}
+  .aa th:first-child,.aa td:first-child {width:60px}
+  .aa .rtab {padding-inline:14px}
+}
+@media (max-width:700px) {
+  .aa-top {padding-bottom:22px}
+  .aa-byline {display:grid;font-size:.94rem}
+  .aa-byline time::before {display:none}
+  .aa-tools {gap:14px;padding-bottom:8px}
+  .aa-tools>* {width:100%}
+  .aa .rtab {flex:1;padding-inline:4px}
+  .aa-search input {width:100%;font-size:1rem}
+  .aa .aa-plot,.aa .scale-toggle {display:none}
+  .aa-caption {font-size:.78rem;gap:.4em;flex-wrap:wrap}
+  .aa-caption>span+span::before {margin-right:.4em}
+  .aa td,.aa th {padding-inline:6px}
+  .aa th:first-child,.aa td:first-child {width:54px}
+  .aa th:nth-child(2) {width:auto}
+  .aa th:last-child,.aa td:last-child {width:70px;padding-right:9px}
+  .aa-name {font-size:1rem}
+  .aa-setting {font-size:.78rem}
+  .aa-foot {gap:4px}
+}
+@media print {.aa .aa-tools,.aa .scale-toggle {display:none}}

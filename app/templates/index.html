@@ -1,91 +1,22 @@
 {% extends "base.html" %}
+{% block title %}{{ page_title or '通知聚合' }} · 修远Eker的Wave{% endblock %}
 {% block content %}
-
-{% if overview %}
-<section class="hero-ed">
+<div class="page-top notice-top">
   <div>
-    <div class="kicker">Notifications · 我的通知</div>
-    <h1>只留你<em>关心的</em>那些</h1>
-    <p class="lede">官网、信息公开网、计算机学院六个栏目，自动过滤研究生/教师类内容，按重要度分档，点开即达原文。</p>
-    <div class="date-line">今日新增 {{ overview.today_new }} 条 · 7 天内截止 {{ overview.upcoming }} 条 · 共 {{ total }} 条</div>
+    {% if overview %}
+    <h1>通知聚合</h1>
+    <div class="date-line">共 {{ total }} 条 · 今日新增 {{ overview.today_new }} 条 · 7 天内截止 {{ overview.upcoming }} 条</div>
+    {% else %}
+    <div class="kicker"><a href="/notices">通知</a> / 筛选结果</div>
+    <h1>{% if page_title == '全部通知' and filters.deadline %}即将截止{% elif page_title == '全部通知' and filters.level == 'high' %}重点通知{% else %}{{ page_title }}{% endif %}</h1>
+    <div class="date-line">本页 {{ items|length }} 条结果</div>
+    {% endif %}
   </div>
-  <aside class="hero-side">
-    <div class="label">分布</div>
-    <dl>
-      {% for s in overview.source_counts %}
-        <dt>{{ s.name }}</dt><dd><a href="/source/{{ s.code }}">{{ s.c }}</a></dd>
-      {% endfor %}
-    </dl>
-  </aside>
-</section>
-
-{% if overview.important %}
-<section class="sec">
-  <div class="sec-head"><h2>重点通知</h2><span class="more">按重要度</span></div>
-  <div class="mini-list">
-    {% for n in overview.important %}
-      <div class="mini">
-        <span class="level {{ n.importance|level_class }}">{{ n.importance|level_label }}</span>
-        <a href="/notice/{{ n.id }}">{{ n.title }}</a>
-        <span class="d">{{ n.published_at or '' }}</span>
-      </div>
-    {% endfor %}
-  </div>
-</section>
-{% endif %}
-{% else %}
-<div class="page-top">
-  <div class="kicker"><a href="/notices">通知</a> · 筛选结果</div>
-  <h1>{{ page_title }}</h1>
-  <p>{{ items|length }} 条结果</p>
+  <a class="sub-link" href="/archive">按月归档 <span aria-hidden="true">›</span></a>
 </div>
-{% endif %}
-
 {% include "_tabs.html" %}
-
-<div class="layout">
-  <aside class="filters">    <form method="get" action="{{ base_path }}">
-      <div class="fg">
-        <label>来源</label>
-        <select name="source">
-          <option value="">全部来源</option>
-          {% for s in sources %}
-            <option value="{{ s.code }}" {% if filters.source == s.code %}selected{% endif %}>{{ s.name }}</option>
-          {% endfor %}
-        </select>
-      </div>
-      <div class="fg">
-        <label>分类</label>
-        <select name="category">
-          <option value="">全部分类</option>
-          {% for c in categories %}
-            <option value="{{ c.category }}" {% if filters.category == c.category %}selected{% endif %}>{{ c.category }}（{{ c.c }}）</option>
-          {% endfor %}
-        </select>
-      </div>
-      <div class="fg">
-        <label>重要度</label>
-        <select name="level">
-          <option value="">全部</option>
-          <option value="high" {% if filters.level == 'high' %}selected{% endif %}>仅看重要</option>
-          <option value="mid" {% if filters.level == 'mid' %}selected{% endif %}>一般及以上</option>
-        </select>
-      </div>
-      <div class="fg">
-        <label>关键词</label>
-        <input type="text" name="q" value="{{ filters.q }}" placeholder="标题或正文…">
-      </div>
-      <div class="fg">
-        <label class="chk"><input type="checkbox" name="deadline" value="1" {% if filters.deadline %}checked{% endif %}> 仅看有截止日期</label>
-      </div>
-      <button class="btn" type="submit">筛选</button>
-      {% if filters.source or filters.category or filters.q or filters.level or filters.deadline %}
-        <a class="reset" href="/notices">重置</a>
-      {% endif %}
-    </form>
-  </aside>
-
-  <div>
+<div class="notice-body">
+  <section aria-label="通知列表">
     {% if not items %}
       <div class="empty">没有符合条件的通知</div>
     {% endif %}
@@ -106,7 +37,7 @@
               <a href="/source/{{ n.source_code|urlencode }}">{{ n.source_name or n.source_code }}</a>
               {% if n.deadline_date %}
                 {% set d = n.deadline_date|days_left %}
-                <span class="due">⏰ {{ n.deadline_date }}{% if d is not none %}{% if d < 0 %}· 已过期{% elif d == 0 %}· 今天{% else %}· 剩 {{ d }} 天{% endif %}{% endif %}</span>
+                <span class="due">{{ n.deadline_date }}{% if d is not none %}{% if d < 0 %}· 已过期{% elif d == 0 %}· 今天{% else %}· 剩 {{ d }} 天{% endif %}{% endif %}</span>
               {% endif %}
               {% if n.restricted or 'content.jsp' in n.url or 'tzggnr.jsp' in n.url %}
                 {% if n.fallback_url %}<a class="origin" href="{{ n.fallback_url }}" target="_blank" rel="noopener" style="margin-left:auto">列表页 ↗</a>{% endif %}
@@ -128,6 +59,65 @@
         <a href="{{ base_path }}?{{ {'source': filters.source, 'category': filters.category, 'q': filters.q, 'level': filters.level, 'deadline': filters.deadline, 'page': page+1}|urlencode }}">下一页 →</a>
       {% else %}<span class="off">下一页 →</span>{% endif %}
     </div>
-  </div>
+  </section>
+  <aside>
+    <details class="filters" id="noticeFilters" open>
+      <summary>筛选通知</summary>
+    <form method="get" action="{{ base_path }}">
+      <div class="fg">
+        <label for="filter-source">来源</label>
+        <select id="filter-source" name="source">
+          <option value="">全部来源</option>
+          {% for s in sources %}
+            <option value="{{ s.code }}" {% if filters.source == s.code %}selected{% endif %}>{{ s.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="fg">
+        <label for="filter-category">分类</label>
+        <select id="filter-category" name="category">
+          <option value="">全部分类</option>
+          {% for c in categories %}
+            <option value="{{ c.category }}" {% if filters.category == c.category %}selected{% endif %}>{{ c.category }}（{{ c.c }}）</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="fg">
+        <label for="filter-level">重要度</label>
+        <select id="filter-level" name="level">
+          <option value="">全部</option>
+          <option value="high" {% if filters.level == 'high' %}selected{% endif %}>仅看重要</option>
+          <option value="mid" {% if filters.level == 'mid' %}selected{% endif %}>一般及以上</option>
+        </select>
+      </div>
+      <div class="fg">
+        <label for="filter-keyword">关键词</label>
+        <input type="text" id="filter-keyword" name="q" value="{{ filters.q }}" placeholder="搜索通知">
+      </div>
+      <div class="fg">
+        <label class="chk"><input type="checkbox" name="deadline" value="1" {% if filters.deadline %}checked{% endif %}> 仅看有截止日期</label>
+      </div>
+      <button class="btn" type="submit">筛选</button>
+      {% if filters.source or filters.category or filters.q or filters.level or filters.deadline %}
+        <a class="reset" href="/notices">重置</a>
+      {% endif %}
+    </form>
+    </details>
+    {% if overview %}
+    {% if overview.important %}
+    <section class="sec">
+      <div class="sec-head"><h2>重点通知</h2></div>
+      {% for n in overview.important %}
+      <a class="important-link" href="/notice/{{ n.id }}"><span class="pin-index">{{ '%02d'|format(loop.index) }}</span>
+        <span>{{ n.title }}<small>{{ n.published_at or '' }}</small></span>
+      </a>
+      {% endfor %}
+    </section>
+    {% endif %}
+    <section class="source-list"><h2>通知来源</h2>
+      {% for s in overview.source_counts %}<a href="/source/{{ s.code }}"><span>{{ s.name }}</span><b>{{ s.c }}</b></a>{% endfor %}
+    </section>
+    {% endif %}
+  </aside>
 </div>
 {% endblock %}

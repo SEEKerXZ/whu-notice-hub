@@ -1,0 +1,212 @@
+/* Native, continuous page motion. The horizon is the background of the first
+   viewport. Scrolling moves the text, lights, white surface and actual links. */
+/* The default layout is the original search-first portal. */
+.wave-journey {display:none}
+.home-content:focus {outline:none}
+html.home-opening .page-home #main {margin-top:calc(-1 * var(--top))}
+html.home-opening .tour {--sky:#99ddff;position:relative}
+html.home-opening .wave-journey {display:block;position:relative;height:max(425px,100svh)}
+.wave-space {
+  position:relative;color:white;overflow:hidden;isolation:isolate;height:100%;
+  background:radial-gradient(ellipse at 50% 42%,#0b529b,#061c41 42%,#020817 83%);
+}
+.wave-horizon,.wave-fallback,.daybreak {position:absolute;width:100%;height:100%;inset:0;pointer-events:none}
+.wave-fallback {
+  display:flex;align-items:center;justify-content:center;
+  padding-bottom:15svh;letter-spacing:-.048em;line-height:1;font:1000 min(18.8vw,23vh)/1 Arial,sans-serif;
+  background:linear-gradient(175deg,#fff 31%,#a3d7fe 40%,#4388c6 45%,white 54%);
+  background-clip:text;-webkit-background-clip:text;color:#c6ebff;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 3px 0 #124a8a) drop-shadow(0 0 22px #4abeff55);
+}
+.wave-horizon {display:block}
+.space-links {position:absolute;z-index:1;inset-inline:0;top:calc(41% + min(10.6vw,17svh));text-align:center}
+.space-links p {
+  color:#edf6ff;text-shadow:0 1px 9px #000a2a,0 0 21px #a6e3ff68;letter-spacing:.41em;padding-left:.41em;
+  font-size:clamp(1rem,1.45vw,1.55rem);font-weight:460;
+}
+.space-links nav {display:flex;align-items:center;justify-content:center;gap:clamp(18px,3.2vw,62px);margin-top:clamp(24px,5svh,66px)}
+.space-links a {
+  position:relative;display:inline-flex;align-items:center;min-height:46px;color:#c9d7ee;letter-spacing:.06em;
+  font-size:clamp(.925rem,1.07vw,1.13rem);font-weight:500;transition:color .25s,text-shadow .28s,translate .32s;
+}
+.space-links a::after {
+  position:absolute;bottom:1px;left:10%;width:80%;height:2px;content:"";border-radius:5px;
+  background:currentColor;box-shadow:0 0 10px currentColor;transform:scaleX(0);transition:transform .32s;
+}
+[data-jump="news"] {--halo:#8edbff}
+[data-jump="study"] {--halo:#78f3c5}
+[data-jump="bench"] {--halo:#d1b4ff}
+[data-jump="book"] {--halo:#ffbf83}
+.space-links a:is(:hover,:focus-visible,[aria-current]) {color:var(--halo);text-shadow:0 0 20px currentColor;translate:0 -3px}
+.space-links a:is(:hover,:focus-visible,[aria-current])::after {transform:scaleX(1)}
+.dive {
+  position:absolute;display:flex;align-items:center;flex-direction:column;justify-content:center;
+  z-index:2;left:50%;bottom:clamp(22px,4.5svh,56px);transform:translateX(-50%);color:#d6e7ff;
+  gap:8px;padding:10px 24px 2px;font-size:.875rem;letter-spacing:.13em;
+}
+.dive:hover {color:var(--sky)}
+.wave-space a:focus-visible,.over-space .masthead :focus-visible {outline-color:#a2e5ff}
+.daybreak,.wave-rise {display:none}
+html.tour-on .wave-rise {
+  display:block;position:absolute;left:50%;top:var(--emblem-y,90%);
+  height:clamp(52px,9vh,116px);transform:translate(-50%,-50%);opacity:var(--emblem-alpha,0)
+}
+.wave-rise path {stroke-dasharray:1}
+.wave-rise path:first-child {stroke-dashoffset:var(--line-start,1)}
+.wave-rise path:nth-child(2) {stroke-dashoffset:var(--line-middle,1)}
+.wave-rise path:last-child {stroke-dashoffset:var(--line-end,1)}
+html.tour-on .masthead {transition:box-shadow .18s}
+html.tour-on:not(.over-space) .masthead {background-color:#ffffffdf}
+html.tour-on .masthead :is(.brand,.desktop-nav>a,.desktop-nav summary,.header-tools>.icon-btn) {transition:background-color .2s}
+/* The masthead is still a normal, keyboard-accessible navigation landmark. */
+html.over-space .masthead {
+  background:linear-gradient(#020918c4,#03112792);border-color:#cae7ff1c;box-shadow:none;
+  backdrop-filter:blur(15px) saturate(135%);-webkit-backdrop-filter:blur(15px) saturate(135%);
+}
+html.over-space .masthead :is(.brand,.desktop-nav>a,.desktop-nav summary,.header-tools>.icon-btn) {color:#eaf4ff}
+html.over-space .masthead .desktop-nav>a[aria-current],html.over-space .masthead .desktop-nav summary:hover,
+html.over-space .masthead .desktop-nav>a:hover,html.over-space .masthead .nav-group[open] summary {color:#92daff}
+html.over-space .masthead .desktop-nav .glass-slider {
+  outline:1px solid #b2dfff3b;box-shadow:inset 1px 2px 3px #fff2,inset 0 -1px 2px #8cc1ff22,0 3px 20px #001a443d;
+  background:radial-gradient(ellipse at var(--shine,35%) 0,#f2fbff28,transparent 72%),linear-gradient(167deg,#e0efff16,#66aaff16);
+}
+html.over-space .masthead .glass-slider::after {opacity:.28}
+html.over-space .masthead .header-tools>.icon-btn:hover {background:#ffffff20}
+html.over-space .masthead .mobile-nav summary {background:#fffb}
+html.tour-on .wave-journey {height:179svh;min-height:760px}
+html.tour-on .wave-space {position:sticky;top:0;height:100svh;min-height:425px}
+html.tour-on .daybreak {
+  z-index:4;display:block;background:#fff;
+  clip-path:circle(var(--radius,0px) at var(--center,50%) 112%);
+}
+html.tour-on .wave-space::after {
+  content:"";position:absolute;inset:0;z-index:3;pointer-events:none;
+  background:radial-gradient(circle at var(--center,50%) 112%,#fff max(0px,calc(var(--radius,0px) - 1px)),
+    #def5ff var(--radius,0px),#89c9ff73 calc(var(--radius,0px) + 14px),
+    #428eff28 calc(var(--radius,0px) + 40px),transparent calc(var(--radius,0px) + 92px));
+  opacity:var(--edge-alpha,0);
+}
+/* At the end of the transition the first search row sits exactly at
+   the original home page position. Keep the underlying links focusable. */
+html.tour-on .home-content {
+  position:relative;
+  margin-top:calc(-1 * max(100svh,425px));
+  padding-top:var(--top);
+  scroll-margin-top:calc(-1 * (var(--top) + 24px));
+  opacity:var(--copy-alpha,0);
+  transform:translate3d(0,var(--copy-offset,0px),0);
+}
+html.tour-on .home-content[data-covered] {pointer-events:none}
+html.tour-on .home-content[data-covered] .wave-art {display:none}
+html.tour-on .wave-journey {overflow-anchor:none}
+html.tour-on .home-content[data-settled] {transform:none;opacity:1}
+html.tour-on .home-content .shortcuts {translate:0 var(--dock-offset,0)}
+html.tour-on .shortcut[data-chosen] {
+  color:var(--accent);
+  background:linear-gradient(165deg,#fff9,color-mix(in srgb,var(--accent) 10%,white));
+  box-shadow:inset 0 1px 2px white,inset 0 0 0 1px color-mix(in srgb,var(--accent) 16%,transparent);
+}
+html.tour-on .shortcut[data-chosen] small {color:var(--accent)}
+html.tour-on .shortcut[data-chosen] svg {transform:translateY(-2px)}
+html.tour-on #explore .welcome-copy,html.tour-on #explore .shortcut {animation:none}
+html.tour-on .home-content .shortcut {scroll-margin-top:clamp(56px,25svh,260px)}
+html.tour-on .home-content #searchInput {scroll-margin-top:100px}
+html.tour-on .space-links {opacity:var(--links-alpha,0);transform:translate3d(0,var(--links-y,10px),0)}
+html.tour-on .dive {opacity:var(--dive-alpha,0)}
+html.tour-on .dive svg {animation:downstream 2.3s ease-in-out infinite}
+html.tour-on .wave-space[data-covered] .dive,html.tour-on .wave-space[data-covered] .space-links {visibility:hidden}
+@keyframes downstream {0%,100%{transform:translateY(-2px)}50%{transform:translateY(5px)}}
+@media (max-height:560px) {
+  .space-links nav {margin-top:11px}
+  .dive {gap:1px;bottom:10px}
+  .dive svg {height:19px}
+}
+@media print {
+  html.home-opening .wave-journey {display:none}
+  html.home-opening .page-home #main,html.tour-on .home-content {
+    margin-top:0;padding-top:0;opacity:1;transform:none
+  }
+}
+
+/* Mobile opening and compact landscape windows. Keep the main search and
+   notice layout native; only the first viewport and the selected links differ. */
+html.tour-on .space-links:focus-within, html.tour-on .dive:focus-visible {opacity:1}
+html.tour-on .space-links:not(:focus-within) {pointer-events:var(--links-hit,none)}
+html.tour-on .dive {pointer-events:var(--dive-hit,none)}
+@media screen and (max-width:800px),screen and (max-width:1024px) and (pointer:coarse),screen and (max-width:1024px) and (max-height:560px) {
+  html.home-opening .wave-journey,html.tour-on .wave-space {min-height:320px;height:100svh}
+  html.tour-on .wave-journey {height:173svh;min-height:555px}
+  html.tour-on .home-content {margin-top:calc(-1 * max(100svh,320px))}
+  .wave-fallback {font-size:min(27vw,26svh);padding-bottom:18svh}
+  .space-links {
+    top:calc(41% + min(9.4vw,11.75svh) + clamp(18px,4.6svh,40px));
+    padding-inline:max(12px,env(safe-area-inset-left)) max(12px,env(safe-area-inset-right));
+  }
+  .space-links p {font-size:clamp(.875rem,3.9vw,1.12rem);letter-spacing:.23em;padding-left:.23em;line-height:1.45}
+  .space-links nav {gap:clamp(9px,3.8vw,32px);margin-top:clamp(15px,4svh,38px)}
+  .space-links a {font-size:clamp(.8125rem,3.55vw,1rem);min-height:46px;letter-spacing:.01em;color:#deebff;touch-action:manipulation}
+  .space-links a:active {color:var(--halo);text-shadow:0 0 16px currentColor}
+  .dive {bottom:max(4svh,calc(env(safe-area-inset-bottom) + 10px));min-height:44px;gap:6px;touch-action:manipulation}
+  html.tour-on .wave-rise {height:clamp(38px,6.5svh,64px)}
+  html.over-space .masthead .mobile-nav summary {color:#eaf4ff;background:#ffffff10}
+  html.over-space .masthead .mobile-nav nav {color:var(--ink);background:#fffffff7}
+  html.home-opening .masthead .mobile-nav nav {max-height:calc(100svh - var(--top) - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 16px);overflow-y:auto;overscroll-behavior:contain}
+  .page-home .masthead {padding-top:env(safe-area-inset-top)}
+  html.home-opening .page-home #main {margin-top:calc(-1 * (var(--top) + env(safe-area-inset-top)))}
+  html.tour-on .home-content {padding-top:calc(var(--top) + env(safe-area-inset-top))}
+  .page-home .shortcut[data-topic=news] {--accent:#005fb0}
+  .page-home .shortcut[data-topic=study] {--accent:#007062}
+  .page-home .shortcut[data-topic=bench] {--accent:#6436ba}
+  .page-home .shortcut[data-topic=book] {--accent:#a4440a}
+  .page-home .shortcut[data-topic]:active {color:var(--accent)}
+  .page-home .search input {font-size:max(16px,1rem)}
+  html.tour-on .home-content .wave-art {pointer-events:none}
+}
+@media screen and (max-width:560px) and (min-height:510px) {
+  .space-links nav {
+    margin-inline:auto;max-width:min(78vw,340px);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;
+    margin-top:clamp(22px,4.5svh,42px);
+  }
+  .space-links a {
+    justify-content:center;min-height:46px;padding:4px 6px;letter-spacing:.045em;border-radius:32px;
+    color:#e1edff;font-size:clamp(.84rem,3.55vw,1rem);
+    background:linear-gradient(160deg,#d7efff1a,#9ebcff08 70%,#e5f4ff14);
+    border:1px solid #b4dfff38;box-shadow:inset 0 1px 1px #fcffff20,0 5px 16px #020c2c25;
+  }
+  .space-links a::after {display:none}
+  .space-links a:is(:active,:focus-visible,[aria-current]) {
+    color:var(--halo);border-color:currentColor;background-color:#abbaff16;translate:none;
+  }
+  .space-links a:active {scale:.97}
+  .page-home .shortcut[data-topic] {border-radius:17px}
+}
+@media screen and (max-width:1024px) and (max-height:560px) {
+  .space-links {top:calc(41% + min(9.4vw,11.75svh) + 13px)}
+  .space-links p {font-size:.875rem;line-height:1.35}
+  .space-links nav {margin-top:3px}
+  .space-links a {min-height:44px;font-size:.8125rem}
+  .dive {flex-direction:row;bottom:max(3px,env(safe-area-inset-bottom));gap:6px;padding:0 20px;font-size:.8rem}
+  .dive svg {height:16px;width:16px}
+}
+@media screen and (max-height:369px) and (max-width:1024px) {
+  .space-links {top:56%}
+  .space-links p {font-size:.78rem}
+  .space-links nav {margin-top:0}
+  .dive {min-height:36px;bottom:2px}
+}
+@media screen and (pointer:coarse) and (min-width:801px) and (max-width:1024px) {
+  .page-home .desktop-nav {display:none}
+  .page-home .mobile-nav {display:block}
+}
+
+/* The mobile waveform occupies normal flow. Keep its space when it is
+   covered so a chapter tap always measures both rows of shortcuts. */
+@media (max-width:800px) {
+  html.tour-on .home-content[data-covered] img.wave-art:not([hidden]) {display:block;visibility:hidden}
+  .page-home .shortcuts {gap:8px 0}
+}
+@media (max-width:560px) and (min-height:510px) and (max-height:610px) {
+  .space-links nav {margin-top:12px}
+  .dive {flex-direction:row;bottom:max(6px,env(safe-area-inset-bottom));gap:6px;padding:0 20px;min-height:44px}
+  .dive svg {width:16px;height:16px}
+}

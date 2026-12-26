@@ -1,0 +1,167 @@
+{
+  "source": "https://artificialanalysis.ai/leaderboards/models",
+  "metric": "Artificial Analysis Intelligence Index",
+  "as_of": "2026-12-26",
+  "models": [
+    {
+      "name": "Claude Opus 5.6",
+      "setting": "Max, Default Fallback",
+      "provider": "Anthropic",
+      "region": "us",
+      "slug": "claude-opus-5-6",
+      "score": 65
+    },
+    {
+      "name": "Claude Fable 5.2",
+      "setting": "Max, Default Fallback",
+      "provider": "Anthropic",
+      "region": "us",
+      "slug": "claude-fable-5-2",
+      "score": 62
+    },
+    {
+      "name": "GPT-6.3 Astra",
+      "setting": "Max",
+      "provider": "OpenAI",
+      "region": "us",
+      "slug": "gpt-6-3-astra",
+      "score": 61
+    },
+    {
+      "name": "Gemini 4 Neon",
+      "setting": "Xhigh",
+      "provider": "Google",
+      "region": "us",
+      "slug": "gemini-4-neon",
+      "score": 59
+    },
+    {
+      "name": "Claude Sonnet 5.6",
+      "setting": "Max, Default Fallback",
+      "provider": "Anthropic",
+      "region": "us",
+      "slug": "claude-sonnet-5-6",
+      "score": 59
+    },
+    {
+      "name": "Gemini 4 Carbon",
+      "setting": "High",
+      "provider": "Google",
+      "region": "us",
+      "slug": "gemini-4-carbon",
+      "score": 55
+    },
+    {
+      "name": "GPT-6.2 Sol",
+      "setting": "Max",
+      "provider": "OpenAI",
+      "region": "us",
+      "slug": "gpt-6-2-sol",
+      "score": 54
+    },
+    {
+      "name": "Gemini 4 Hydrogen",
+      "setting": "Xhigh",
+      "provider": "Google",
+      "region": "us",
+      "slug": "gemini-4-hydrogen",
+      "score": 51
+    },
+    {
+      "name": "Kimi K3.2 Flash",
+      "setting": "Max",
+      "provider": "Kimi",
+      "region": "cn",
+      "slug": "kimi-k3-2-flash",
+      "score": 44
+    },
+    {
+      "name": "MiniMax-M4",
+      "setting": "Max",
+      "provider": "MiniMax",
+      "region": "cn",
+      "slug": "minimax-m4",
+      "score": 43
+    },
+    {
+      "name": "Kimi K3.1 Pro",
+      "setting": "Max",
+      "provider": "Kimi",
+      "region": "cn",
+      "slug": "kimi-k3-1-pro",
+      "score": 43
+    },
+    {
+      "name": "Ling 3.3 Flash",
+      "setting": "",
+      "provider": "InclusionAI",
+      "region": "cn",
+      "slug": "ling-3-3-flash",
+      "score": 41
+    },
+    {
+      "name": "DeepSeek V4.1 Flash 1214",
+      "setting": "Max",
+      "provider": "DeepSeek",
+      "region": "cn",
+      "slug": "deepseek-v4-1-flash",
+      "score": 40
+    },
+    {
+      "name": "Qwen4 Max",
+      "setting": "",
+      "provider": "Alibaba",
+      "region": "cn",
+      "slug": "qwen4-max",
+      "score": 39
+    },
+    {
+      "name": "GLM-5.4",
+      "setting": "Max",
+      "provider": "Z.ai",
+      "region": "cn",
+      "slug": "glm-5-4",
+      "score": 37
+    },
+    {
+      "name": "Step 5",
+      "setting": "",
+      "provider": "StepFun",
+      "region": "cn",
+      "slug": "step-5",
+      "score": 37
+    },
+    {
+      "name": "Grok 4.7",
+      "setting": "Xhigh",
+      "provider": "SpaceXAI",
+      "region": "us",
+      "slug": "grok-4-7",
+      "score": 34
+    },
+    {
+      "name": "Tencent Hy4",
+      "setting": "",
+      "provider": "Tencent",
+      "region": "cn",
+      "slug": "tencent-hy4",
+      "score": 32
+    },
+    {
+      "name": "MiMo-V2.6-Pro",
+      "setting": "",
+      "provider": "Xiaomi",
+      "region": "cn",
+      "slug": "mimo-v2-6-pro",
+      "score": 27
+    },
+    {
+      "name": "Tencent Hy4 Flash",
+      "setting": "",
+      "provider": "Tencent",
+      "region": "cn",
+      "slug": "tencent-hy4-flash",
+      "score": 22
+    }
+  ]
+}

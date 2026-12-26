@@ -12,7 +12,7 @@
   <div class="top">
     <span class="level {{ n.importance|level_class }}">{{ n.importance|level_label }}</span>
     <a class="tag" href="/category/{{ n.category|urlencode }}">{{ n.category }}</a>
-    {% if n.restricted %}<span class="tag locked">🔒 仅校内可见</span>{% endif %}
+    {% if n.restricted %}<span class="tag locked">仅校内可见</span>{% endif %}
     <a href="/source/{{ n.source_code|urlencode }}">{{ n.source_name or n.source_code }}</a>
     <span>·</span>
     <span>{{ n.published_at or n.first_seen_at[:10] }}</span>
@@ -20,7 +20,7 @@
     {% if n.date_inferred %}<span class="tag">日期推断</span>{% endif %}
     {% if n.deadline_date %}
       {% set d = n.deadline_date|days_left %}
-      <span class="due">⏰ 截止 {{ n.deadline_date }}{% if d is not none %}{% if d < 0 %}· 已过期{% else %}· 剩 {{ d }} 天{% endif %}{% endif %}</span>
+      <span class="due">截止 {{ n.deadline_date }}{% if d is not none %}{% if d < 0 %}· 已过期{% else %}· 剩 {{ d }} 天{% endif %}{% endif %}</span>
     {% endif %}
   </div>
 

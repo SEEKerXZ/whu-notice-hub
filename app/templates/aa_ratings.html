@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}AI Benchmark · AA 智能指数 · 修远Eker的Wave{% endblock %}
+{% block styles %}<link rel="stylesheet" href="/static/aa.css?v=1">{% endblock %}
+{% block content %}
+<section class="aa" aria-labelledby="boardTitle">
+  <div class="page-top aa-top">
+    <h1 id="boardTitle">AI Benchmark</h1>
+    <div class="aa-byline">
+      <a href="{{ board.source }}" target="_blank" rel="noopener">{{ board.metric }} <span aria-hidden="true">↗</span></a>
+      {% if board.as_of %}<time datetime="{{ board.as_of }}">{{ board.as_of }} 快照</time>{% endif %}
+    </div>
+  </div>
+  {% if board.models %}
+  <div class="aa-tools" hidden>
+    <div class="region-tabs" role="group" aria-label="按厂商所在地筛选">
+      {% for key, caption, total in [('all','全部',board.models|length),('cn','中国',counts.cn),('us','美国',counts.us)] %}
+      <button class="rtab{% if loop.first %} active{% endif %}" type="button" data-region-filter="{{ key }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">{{ caption }} <span>{{ total }}</span></button>
+      {% endfor %}
+    </div>
+    <label class="aa-search">{{ lens() }}
+      <input type="search" placeholder="搜索模型或厂商" aria-label="搜索模型或厂商" autocomplete="off" aria-controls="totalBoard">
+    </label>
+  </div>
+  <div class="aa-caption">
+    <span id="aaCount" role="status" aria-live="polite">收录 {{ board.models|length }} 款模型</span>
+    <span>按 AA 原分排序，同分并列</span>
+    {% if zoom_start %}<button hidden class="scale-toggle" type="button" data-scale-toggle="{{ zoom_start }}" aria-controls="totalBoard" aria-pressed="false">放大分差</button>{% endif %}
+  </div>
+  <table id="totalBoard" data-ceiling="{{ ceiling }}" aria-label="本站收录模型的 AA 智能指数">
+    <thead>
+      <tr><th scope="col">总排名</th><th scope="col">模型与厂商</th>
+        <th scope="col" class="aa-plot"><span class="aa-axis"><span data-origin>0</span><span>{{ ceiling }}</span></span></th>
+        <th scope="col">AA 得分</th>
+      </tr>
+    </thead>
+    <tbody>
+    {% for item in board.models %}
+    <tr data-region="{{ item.region }}">
+      <td><span class="aa-place{% if item.rank <= 3 %} aa-first{% endif %}">{{ item.rank }}</span></td>
+      <th scope="row">
+        <a href="https://artificialanalysis.ai/models/{{ item.slug }}" target="_blank" rel="noopener" title="在 Artificial Analysis 查看 {{ item.name }}">
+          <span class="aa-name">{{ item.name }}</span>
+          <span class="aa-setting">{{ item.provider }}{% if item.setting %} · {{ item.setting }}{% endif %}</span>
+        </a>
+      </th>
+      <td class="aa-plot">
+        <div class="lb-track" aria-hidden="true"><i class="lb-fill" data-score="{{ item.score }}" style="--w:{{ (item.score / ceiling * 100)|round(3) }}%"></i></div>
+      </td>
+      <td class="aa-score">{{ item.score }}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <div class="aa-empty" hidden>没有符合条件的模型。<button type="button">清除筛选</button></div>
+  <script defer src="/static/aa.js?v=1"></script>
+  {% else %}
+  <p class="aa-empty">暂时无法载入快照，请查看上方的 AA 官方榜单。</p>
+  {% endif %}
+  <div class="aa-foot">
+    <span>数据来自 <a href="https://artificialanalysis.ai/" target="_blank" rel="noopener">Artificial Analysis</a>。本站按所列配置的原始分数排序，排名仅限收录模型。</span>
+    <a class="sub-link" href="/ratings/archive">历史自测存档 <span aria-hidden="true">›</span></a>
+  </div>
+</section>
+{% endblock %}

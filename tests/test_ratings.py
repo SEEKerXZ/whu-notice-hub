@@ -1,10 +1,11 @@
 """AI 评分专栏：页面与入口。"""
 
 
-def test_ratings_page(client):
-    resp = client.get("/ratings")
+def test_archived_ratings_page(client):
+    resp = client.get("/ratings/archive")
     assert resp.status_code == 200
     assert "AI Benchmark" in resp.text
+    assert "历史自测" in resp.text
     assert "算入时间权重" in resp.text
     assert "不算入时间权重" in resp.text
     assert "总分榜" in resp.text
@@ -14,7 +15,7 @@ def test_ratings_page(client):
 def test_ratings_sorted_desc(client):
     from app import ratings
 
-    html = client.get("/ratings").text
+    html = client.get("/ratings/archive").text
     names = [it["name"] for it in ratings.load()["weighted"]]
     positions = [html.find(n) for n in names]
     assert all(p >= 0 for p in positions)
@@ -22,9 +23,9 @@ def test_ratings_sorted_desc(client):
 
 
 def test_ratings_plain_mode(client):
-    resp = client.get("/ratings?mode=plain")
+    resp = client.get("/ratings/archive?mode=plain")
     assert resp.status_code == 200
-    assert 'class="tab active" href="/ratings?mode=plain"' in resp.text
+    assert 'class="tab active" href="/ratings/archive?mode=plain"' in resp.text
 
 
 def test_home_has_ratings_entry(client):
@@ -34,7 +35,7 @@ def test_home_has_ratings_entry(client):
 
 
 def test_category_comparison(client):
-    html = client.get("/ratings").text
+    html = client.get("/ratings/archive").text
     assert "分类榜" in html
     assert "lb-fill" in html
     for cat in ("图片", "文字", "高数", "论文", "审美", "外部盲评", "速度", "性价比"):
@@ -43,14 +44,14 @@ def test_category_comparison(client):
 
 
 def test_scale_toggle_present(client):
-    html = client.get("/ratings").text
+    html = client.get("/ratings/archive").text
     assert "data-scale-toggle" in html
     assert 'id="totalBoard"' in html
     assert "data-score=" in html
 
 
 def test_region_filter_present(client):
-    html = client.get("/ratings").text
+    html = client.get("/ratings/archive").text
     assert 'data-region-filter="cn"' in html
     assert 'data-region-filter="us"' in html
     assert 'data-region="cn"' in html
@@ -59,14 +60,14 @@ def test_region_filter_present(client):
 
 
 def test_aesthetic_reference(client):
-    html = client.get("/ratings").text
+    html = client.get("/ratings/archive").text
     assert "Claude Sonnet 5.5" in html
     assert "Claude Opus 5.5" in html
     assert ">96.0<" in html
 
 
 def test_arena_reference(client):
-    html = client.get("/ratings").text
+    html = client.get("/ratings/archive").text
     assert "外部盲评" in html
     assert "ArenaGalleri" in html
     assert "Claude Fable 5.2" not in html
@@ -105,7 +106,7 @@ def test_gpt_63_category_rankings_and_value(client):
             ref["score"] for ref in data["reference"]
         )
         suffix = "" if mode == "weighted" else "?mode=plain"
-        html = client.get("/ratings" + suffix).text
+        html = client.get("/ratings/archive" + suffix).text
         assert "ChatGPT 6.3Astra" in html
         assert "性价比与 6.2sol 一致" in html
 
@@ -131,7 +132,7 @@ def test_deepseek_1214_scores(client):
         assert new["categories"]["速度"] > old["categories"]["速度"]
         assert new["categories"]["性价比"] == round(old["categories"]["性价比"] * 1.4, 1) == 37.0
         suffix = "" if mode == "weighted" else "?mode=plain"
-        html = client.get("/ratings" + suffix).text
+        html = client.get("/ratings/archive" + suffix).text
         assert "DeepSeek 4.1 Flash 1214" in html
         assert "论文 8.0/8.1/8.5" in html
         assert "图片任务 10/8.5/8.5/7.5" in html
@@ -155,6 +156,6 @@ def test_minimax_m4_scores_increased(client):
         assert item["categories"] == categories
         assert "统一上调 2 分" in item["note"]
         suffix = "" if mode == "weighted" else "?mode=plain"
-        html = client.get("/ratings" + suffix).text
+        html = client.get("/ratings/archive" + suffix).text
         assert "MiniMax M4" in html
         assert "统一上调 2 分" in html

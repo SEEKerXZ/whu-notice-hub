@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}AI Benchmark · 修远Eker的Wave
+{% block title %}历史自测 · AI Benchmark · 修远Eker的Wave
 {% endblock %}
 {% block content %}
 {% macro bars(rows, slim=False) %}
@@ -30,9 +30,9 @@
 {% endmacro %}
 
 <div class="page-top">
-  <div class="kicker">Benchmark · AI 基准测试</div>
-  <h1>AI Benchmark</h1>
-  <p>我自己跑的一套 AI 基准测试：同一批测试项，对比不同模型的表现。分两类：算入时间权重与不算入（原始平均分）。</p>
+  <a class="sub-link" href="/ratings">‹ 返回 AA 主榜</a>
+  <h1>历史自测</h1>
+  <p>本站早期的个人测试记录，独立存档。可切换时间加权分与原始平均分。</p>
 </div>
 
 <div class="rating-summary">
@@ -43,8 +43,8 @@
 </div>
 
 <div class="tabs" data-tabs>
-  <a class="tab {% if mode == 'weighted' %}active{% endif %}" href="/ratings">算入时间权重</a>
-  <a class="tab {% if mode == 'plain' %}active{% endif %}" href="/ratings?mode=plain">不算入时间权重</a>
+  <a class="tab {% if mode == 'weighted' %}active{% endif %}" href="/ratings/archive">算入时间权重</a>
+  <a class="tab {% if mode == 'plain' %}active{% endif %}" href="/ratings/archive?mode=plain">不算入时间权重</a>
   <span class="tab-indicator"></span>
 </div>
 

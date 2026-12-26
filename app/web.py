@@ -411,7 +411,21 @@ def tools_page(request: Request):
 
 @app.get("/benchmark", response_class=HTMLResponse)
 @app.get("/ratings", response_class=HTMLResponse)
-def ratings_page(request: Request, mode: str = "weighted"):
+def ratings_page(request: Request):
+    """主榜和旧书签均使用 AA 的 Intelligence Index。"""
+    board = ratings.load_aa()
+    models = board["models"]
+    counts = {region: sum(m["region"] == region for m in models) for region in ("cn", "us")}
+    ceiling = max((m["score"] for m in models), default=0) or 1
+    floor = min((m["score"] for m in models), default=0)
+    return templates.TemplateResponse(request, "aa_ratings.html", {
+        "board": board, "counts": counts, "ceiling": ceiling,
+        "zoom_start": max(0, int((floor - 1) // 5 * 5)),
+    })
+
+
+@app.get("/ratings/archive", response_class=HTMLResponse)
+def ratings_archive(request: Request, mode: str = "weighted"):
     """AI 测评评分：算入时间权重 / 不算入时间权重。"""
     data = ratings.load()
     mode = "plain" if mode == "plain" else "weighted"
@@ -549,6 +563,12 @@ def archive_month(request: Request, month: str, page: int = 1, size: int = 30):
     return _list_response(request, page_title=f"{month} · 归档",
                           base_path=f"/archive/{quote(month)}",
                           month=month, page=page, size=size)
+
+
+@app.get("/intro", include_in_schema=False)
+def site_intro():
+    """Keep older bookmarks, including /intro#explore, on the new home page."""
+    return RedirectResponse("/", status_code=307)
 
 
 @app.get("/about", response_class=HTMLResponse)
