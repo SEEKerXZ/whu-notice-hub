@@ -16,7 +16,7 @@ def test_homepage_opens_directly_into_the_existing_portal(client):
     assert html.count('id="journey"') == 1
     assert html.count('id="explore"') == 1
     assert html.count('id="searchInput"') == 1
-    assert html.count('class="shortcut"') == 7
+    assert html.count('class="shortcut"') == 8
     assert html.count("<h1") == 1
     order = ['id="journey"', 'id="explore"', 'id="searchInput"', 'class="shortcuts"',
              'id="latest-heading"', 'id="faq"']

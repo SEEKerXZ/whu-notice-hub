@@ -164,8 +164,8 @@ def test_changelog_page(client):
 def test_update_modal_present(client):
     html = client.get("/").text
     assert 'id="updateModal"' in html
-    assert "版本 v2.6.0" in html
-    assert "全五卷 100 章" in html
+    assert "版本 v2.7.0" in html
+    assert "国服版本时间轴" in html
 
 
 def test_search_redirect(client):
@@ -278,7 +278,7 @@ def test_wave_shared_layout_and_static_files(client):
 def test_wave_notice_filters_and_search(client):
     home = client.get("/").text
     assert 'id="searchInput"' in home and 'action="/notices"' in home
-    assert home.count('class="shortcut"') == 7
+    assert home.count('class="shortcut"') == 8
     assert 'id="updateModal"' in home and 'data-dialog="updateModal"' in home
     assert 'class="notice-body"' in client.get("/notices").text
     filtered = client.get("/notices?q=选课").text

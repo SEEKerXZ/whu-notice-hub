@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block title %}鸣潮日历 · {{ tide.version }} {{ tide.name }} · Wave{% endblock %}
+{% block styles %}
+  <meta name="description" content="鸣潮国服 {{ tide.version }} 版本日历，查看角色武器卡池、限时活动、今日待办和星声规划。">
+  <link rel="preconnect" href="https://img2-tc.tapimg.com">
+  {% for sheet in ['wuwa','wuwa-calendar','wuwa-plan'] %}<link rel="stylesheet" href="/static/{{ sheet }}.css?v=1">
+  {% endfor %}
+  {% for script in ['wuwa','wuwa-calendar','wuwa-plan'] %}<script defer src="/static/{{ script }}.js?v=1"></script>
+  {% endfor %}
+{% endblock %}
+{% block content %}
+<div class="tide" id="tide">
+  <header class="tw-hero">
+    <div class="tw-surf" aria-hidden="true">
+      <svg viewBox="0 0 640 120" preserveAspectRatio="none"><defs>
+        <linearGradient id="tw-ink"><stop stop-color="#52c8ed"/><stop offset=".44" stop-color="#2095f8"/><stop offset="1" stop-color="#51e6d3"/></linearGradient>
+      </defs>
+      <g stroke="url(#tw-ink)" fill="none">{% for n in range(13) %}
+        <path opacity="{{ 0.14 + n*0.013 }}" d="M-10 {{ 56+n*4 }} C130 {{ 136-n*6 }},180 {{ 34+n*6 }},300 {{ 74+n*1.5 }} S470 {{ -82+n*13 }},660 {{ 68-n*4 }}"/>
+      {% endfor %}</g></svg>
+    </div>
+    <div class="tw-intro">
+      <div class="tw-eyebrow"><span class="tw-freq" aria-hidden="true">{% for h in [7,15,10,22,13,6] %}<i style="height:{{ h }}px"></i>{% endfor %}</span>
+        <h1>鸣潮日历</h1><span class="tw-ver">国服 {{ tide.version }}</span>
+      </div>
+      <p class="tw-title">{{ tide.name }}</p>
+      <p id="tw-phase">12 月 22 日更新 · 新联邦</p>
+      <div class="tw-links"><a class="tw-cta" href="#calendar">查看日历 <span aria-hidden="true">→</span></a>
+        <a class="tw-link" href="{{ tide.sources.official }}" target="_blank" rel="noopener noreferrer">版本公告 ↗</a>
+      </div>
+    </div>
+    <a href="{{ tide.sources.official }}" class="tw-cover" data-cover aria-label="查看 {{ tide.version }} 版本大图" target="_blank" rel="noopener noreferrer">
+      <span class="tw-placeholder">查看官方版本图 ↗</span>
+      <img referrerpolicy="no-referrer" src="{{ tide.cover }}" data-fallback="{{ tide.alternate }}" width="1920" height="1080" fetchpriority="high" decoding="async" alt="鸣潮 {{ tide.version }} 版本主视觉 · {{ tide.name }}">
+      <span class="tw-expand" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M14 4h6v6M4 14v6h6M20 4l-6.5 6.5M4 20l6.5-6.5"/></svg></span>
+    </a>
+  </header>
+  <nav class="tw-dock" aria-label="鸣潮日历分区">
+    <div class="tw-tabs">
+      {% for view,label in [('today','今日'),('calendar','日历'),('banners','卡池'),('plan','星声规划'),('archive','版本档案')] %}
+        <a href="#{{ view }}" data-tab="{{ view }}"{% if loop.first %} aria-current="page"{% endif %}>{{ label }}</a>
+      {% endfor %}
+    </div>
+    <a href="/wuwa/calendar.ics" class="tw-export" data-export aria-label="导出日历" title="导出日历">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg><span>导出日历</span>
+    </a>
+  </nav>
+  <section class="tide-view" id="tide-today" aria-labelledby="tw-date">
+    <div class="tw-head">
+      <h2 id="tw-date">今日安排</h2><span id="tw-zone">国服时间 · UTC+8</span>
+    </div>
+    <div class="tw-grid">
+      <section class="tw-panel tw-check">
+        <div class="tw-line"><h3>我的待办</h3><span id="tw-score" aria-live="polite"></span></div>
+        <div class="tw-track" aria-hidden="true"><i id="tw-done"></i></div>
+        <div id="tw-tasks"></div>
+        <div class="tw-line tw-footnote"><span id="tw-reset">每日 04:00 刷新</span><button type="button" data-manage>管理待办</button></div>
+      </section>
+      <section class="tw-panel tw-feature">
+        <div class="tw-line"><h3 id="tw-feature-name">当期唤取</h3><a href="#banners" class="tw-link">全部卡池 ›</a></div>
+        <div id="tw-preview" class="tw-portraits"></div>
+        <div class="tw-line tw-footnote" id="tw-feature-meta"></div>
+      </section>
+    </div>
+    <div class="tw-agenda">
+      <div class="tw-head"><h2>活动速览</h2><span id="tw-urgent"></span></div>
+      <div class="tw-filters" role="group" aria-label="筛选活动">
+        {% for id, name in [('live','进行中'),('next','即将开始'),('keep','已收藏'),('always','常驻'),('past','已结束')] %}
+          <button type="button" data-group="{{ id }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">{{ name }}</button>
+        {% endfor %}
+      </div>
+      <div id="tw-list" class="tw-list"></div>
+    </div>
+    <section class="tw-news">
+      <div class="tw-head"><h2>官方动态</h2><span>{{ '最近同步 ' ~ tide.checked if tide.checked else '版本公告摘选' }}</span></div>
+      {% for row in tide.news[:5] %}<a href="https://mc.kurogames.com/main/news/detail/{{ row.articleId }}" target="_blank" rel="noopener noreferrer"><time datetime="{{ row.startTime[:10] }}">{{ row.startTime[5:10]|replace('-', '.') }}</time><span>{{ row.articleTitle }}</span><span aria-hidden="true">↗</span></a>{% endfor %}
+    </section>
+  </section>
+  {% include "wuwa-calendar.html" %}
+  <section id="tide-banners" class="tide-view" aria-labelledby="tw-banners-title">
+    <div class="tw-head"><h2 id="tw-banners-title">角色与武器</h2><span>点击角色查看图片与唤取详情</span></div>
+    <div id="tw-pools"></div>
+  </section>
+  {% include "wuwa-plan.html" %}
+  <section id="tide-archive" class="tide-view" aria-labelledby="tw-archive-title">
+    <div class="tw-head"><h2 id="tw-archive-title">版本档案</h2><span>3.0 至 {{ tide.version }} · 按更新日排列</span></div>
+    <label class="tw-find">搜索档案<input type="search" id="tw-search" autocomplete="off" maxlength="50" placeholder="角色、版本名或活动"></label>
+    <div class="tw-history">
+      {% for row in tide.history %}
+        <a href="https://mc.kurogames.com/main/news/detail/{{ row[5] }}" target="_blank" rel="noopener noreferrer">
+          <div class="tw-version">{{ row[0] }}</div>
+          <div><h3>{{ row[1] }}</h3><time datetime="{{ row[2] }}">{{ row[2]|replace('-', '.') }}</time></div>
+          <div class="tw-hist-body"><p>新角色　{{ row[3] }}</p>{% if row|length > 6 %}<p>返场　{{ row[6] }}</p>{% endif %}<p>{{ row[4] }}</p></div>
+          <span aria-label="查看官网版本公告">↗</span>
+        </a>
+      {% endfor %}
+    </div>
+    <p class="tw-empty" id="tw-none" hidden>没有找到匹配的档案，试试其他角色名。</p>
+    <p class="tw-note">档案选录每期的新角色与代表活动，近期版本另列返场角色。点击任意一行查看官方版本说明。</p>
+  </section>
+  <noscript>
+    <h2>版本日程</h2>
+    <p>开启 JavaScript 可使用筛选、待办、倒计时和星声规划。</p>
+    {% for e in tide.events %}<p><a href="{{ e.source }}">{{ e.title }} · {{ e.subtitle }}</a><br>{{ '版本更新后' if e.from == 'update' else e.from[:10] if e.dateOnly else e.from }} 至 {{ e.until or ('永久开放' if e.permanent else '下次维护') }}</p>{% endfor %}
+  </noscript>
+  <aside class="tw-info">
+    <p id="tw-storage" role="status">待办和收藏仅保存在当前浏览器，不需要游戏账号。</p>
+    <p>Wave 非官方日历 · 国服时间 UTC+8 · 日程核对于 {{ tide.verified[:10]|replace('-', '.') }}。公告标题随站点抓取更新，活动时间以游戏内为准。</p>
+    <p>版本及角色图片来自《鸣潮》官网与官方动态，版权归原权利人所有。<a href="{{ tide.sources.calendar }}" target="_blank" rel="noopener noreferrer">官方版本资讯 ↗</a>　<a href="{{ tide.sources.poster }}" target="_blank" rel="noopener noreferrer">活动日程原图 ↗</a></p>
+  </aside>
+  <dialog id="tw-dialog" aria-labelledby="tw-d-title">
+    <div class="tw-window">
+      <button class="tw-close" type="button" aria-label="关闭详情" data-close autofocus>×</button>
+      <div id="tw-detail"></div>
+    </div>
+  </dialog>
+  <script id="tide-data" type="application/json">{{ {'version':tide.version,'name':tide.name,'cover':tide.cover,'alternate':tide.alternate,'landscape':tide.landscape,'sources':tide.sources,'events':tide.events}|tojson }}</script>
+</div>
+{% endblock %}

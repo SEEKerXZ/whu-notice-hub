@@ -1,0 +1,459 @@
+{
+  "version": "4.0",
+  "name": "归于暮乡的旧痂",
+  "date": "2026-12-22",
+  "verified": "2026-12-26 20:12",
+  "cover": "https://img2-tc.tapimg.com/moment/etag/tc_1797905332237_03ad7775acea94a9.jpg/_tap_ugc.jpg",
+  "alternate": "https://media-cdn-mingchao.kurogame.com/akiwebsite/website2.0/images/1797782400000/ph7xmxcdlf8th9qurl-1797843041365.jpg",
+  "sources": {
+    "official": "https://mc.kurogames.com/main/news/detail/6045",
+    "calendar": "https://mc.kurogames.com/main/news/detail/6007",
+    "poster": "https://www.taptap.cn/moment/883417318233736070",
+    "phase1": "https://www.taptap.cn/moment/884045222860816879",
+    "crossover": "https://www.taptap.cn/moment/884049871647018979",
+    "rebecca": "https://www.taptap.cn/moment/884055986845779167",
+    "square": "https://www.taptap.cn/moment/884111787513876048",
+    "abby": "https://www.taptap.cn/moment/884510642218730257",
+    "annual": "https://www.taptap.cn/moment/884518481834279906",
+    "return": "https://www.taptap.cn/moment/884761171947687183?group_id=330015",
+    "art": "https://www.taptap.cn/moment/884388036517824123"
+  },
+  "headlines": [
+    {
+      "articleId": 6073,
+      "articleTitle": "《鸣潮》4.0 版本全平台活动开启",
+      "startTime": "2026-12-22 16:59:09"
+    },
+    {
+      "articleId": 6045,
+      "articleTitle": "「归于暮乡的旧痂」4.0 版本内容说明",
+      "startTime": "2026-12-22 10:00:00"
+    },
+    {
+      "articleId": 6038,
+      "articleTitle": "共鸣者「安娜」PV · 筹码",
+      "startTime": "2026-12-20 11:00:00"
+    },
+    {
+      "articleId": 6007,
+      "articleTitle": "4.0 版本资讯与日程",
+      "startTime": "2026-12-19 18:00:00"
+    }
+  ],
+  "events": [
+    {
+      "id": "v4-phase1",
+      "kind": "banner",
+      "title": "第一期角色与武器",
+      "phase": "第一期",
+      "from": "update",
+      "until": "2027-01-14 09:59",
+      "ref": "phase1",
+      "info": "安娜首次登场。选择要查看的共鸣者，核对对应角色池和同期武器。角色与武器需分别唤取。",
+      "subtitle": "安娜、爱弥斯、莫宁",
+      "chars": [
+        {
+          "name": "安娜",
+          "pool": "沉溺猩红夜色",
+          "weapon": "魇欲",
+          "type": "热熔 · 音感仪",
+          "tag": "新角色",
+          "tone": "ruby",
+          "thumb": "https://mc.kurogames.com/static4.0/assets/anna-16982ec6.webp",
+          "art": "https://mc.kurogames.com/static4.0/assets/anna-014b18b8.webp",
+          "credit": "https://mc.kurogames.com/main/role"
+        },
+        {
+          "name": "爱弥斯",
+          "pool": "飞星自春天启航",
+          "weapon": "永远的启明星",
+          "type": "热熔 · 迅刀",
+          "tag": "复刻",
+          "tone": "rose",
+          "thumb": "https://mc.kurogames.com/static4.0/assets/aimisi-c3b418c7.webp",
+          "art": "https://mc.kurogames.com/static4.0/assets/aimisi-8ad56dae.webp",
+          "credit": "https://mc.kurogames.com/main/role"
+        },
+        {
+          "name": "莫宁",
+          "pool": "纵使星光于无穷远",
+          "weapon": "宙算仪轨",
+          "type": "热熔 · 长刃",
+          "tag": "复刻",
+          "tone": "snow",
+          "thumb": "https://mc.kurogames.com/static4.0/assets/moning-ea327483.webp",
+          "art": "https://mc.kurogames.com/static4.0/assets/moning-b4fbd1f2.webp",
+          "credit": "https://mc.kurogames.com/main/role"
+        }
+      ]
+    },
+    {
+      "id": "v4-phase2",
+      "kind": "banner",
+      "title": "第二期角色与武器",
+      "phase": "第二期",
+      "from": "2027-01-14 10:00",
+      "until": "2027-02-01 11:59",
+      "ref": "poster",
+      "info": "露希尔加入第二期，清宵与达妮娅复刻。同期四星角色为秋水、秧秧、卜灵，四星武器为悖论喷流、核熔星盘、呼啸重音。",
+      "subtitle": "露希尔、清宵、达妮娅",
+      "chars": [
+        {
+          "name": "露希尔",
+          "pool": "沙与泪的晨曲",
+          "weapon": "喵呜",
+          "type": "衍射 · 佩枪",
+          "tag": "新角色",
+          "tone": "honey",
+          "thumb": "https://img2-tc.tapimg.com/moment/etag/tc_1795139463498_102bbe3d77ffb119.png/_tap_ugc.jpg",
+          "art": "https://img2-tc.tapimg.com/moment/etag/tc_1795139463498_102bbe3d77ffb119.png/_tap_ugc.jpg",
+          "credit": "https://www.taptap.cn/moment/872783115058154603"
+        },
+        {
+          "name": "清宵",
+          "pool": "仙风玉影水天清",
+          "weapon": "云琅",
+          "type": "气动 · 迅刀",
+          "tag": "复刻",
+          "tone": "jade",
+          "thumb": "https://mc.kurogames.com/static4.0/assets/qingxiao-9e73570d.webp",
+          "art": "https://mc.kurogames.com/static4.0/assets/qingxiao-b3872f8b.webp",
+          "credit": "https://mc.kurogames.com/main/role"
+        },
+        {
+          "name": "达妮娅",
+          "pool": "予明日以谎言",
+          "weapon": "赝作的矮星",
+          "type": "热熔 · 音感仪",
+          "tag": "复刻",
+          "tone": "lilac",
+          "thumb": "https://mc.kurogames.com/static4.0/assets/daniya-15bbe28e.webp",
+          "art": "https://mc.kurogames.com/static4.0/assets/daniya-75aaa333.webp",
+          "credit": "https://mc.kurogames.com/main/role"
+        }
+      ]
+    },
+    {
+      "id": "v4-edgerunners",
+      "kind": "banner",
+      "title": "赛博朋克联动返场",
+      "phase": "联动",
+      "from": "update",
+      "until": "2027-02-01 11:59",
+      "ref": "crossover",
+      "info": "两位联动角色与对应武器同步回归。联动唤取有独立规则，常规角色池的星声预算不适用于此。",
+      "subtitle": "露西、丽贝卡",
+      "chars": [
+        {
+          "name": "露西",
+          "pool": "梦 行于月畔",
+          "weapon": "蜃影",
+          "type": "衍射 · 佩枪",
+          "tag": "联动",
+          "tone": "ice",
+          "thumb": "https://mc.kurogames.com/static4.0/assets/luxi-51b1c4aa.webp",
+          "art": "https://mc.kurogames.com/static4.0/assets/luxi-71632400.webp",
+          "credit": "https://mc.kurogames.com/main/role"
+        },
+        {
+          "name": "丽贝卡",
+          "pool": "怒 烬中重燃",
+          "weapon": "碎骨",
+          "type": "导电 · 佩枪",
+          "tag": "联动",
+          "tone": "aqua",
+          "thumb": "https://mc.kurogames.com/static4.0/assets/libeika-85c407f7.webp",
+          "art": "https://mc.kurogames.com/static4.0/assets/libeika-516f7b31.webp",
+          "credit": "https://mc.kurogames.com/main/role"
+        }
+      ]
+    },
+    {
+      "id": "v4-mail",
+      "kind": "reward",
+      "title": "新联邦的明日",
+      "subtitle": "浮金波纹 ×10 · 结晶溶剂 ×10",
+      "info": "先在截止前登录，并达到联觉 2 级、解锁邮件。收到特别邮件「去见证吧，新联邦的明日」后，可在下一版本维护前领取。这里标记的是登录截止时间。",
+      "from": "update",
+      "until": "2027-02-01 03:59",
+      "ref": "poster"
+    },
+    {
+      "id": "v4-login",
+      "kind": "reward",
+      "title": "旷野赠礼",
+      "subtitle": "七日签到 · 每日登录后领取",
+      "info": "登录后前往活动界面领取当天奖励。下方进度仅记录你手动确认的天数，补领请查看游戏内规则。",
+      "from": "update",
+      "until": "2027-02-01 03:59",
+      "ref": "official",
+      "days": 7
+    },
+    {
+      "id": "v4-square",
+      "kind": "event",
+      "title": "方块对决・命运博弈",
+      "subtitle": "休闲活动 · 最高 1,200 星声",
+      "info": "在布法罗山脉参与方块对决。完成活动目标后，记得到奖励页领取星声及培养材料。",
+      "from": "update",
+      "until": "2027-02-01 11:59",
+      "ref": "square"
+    },
+    {
+      "id": "v4-invitation",
+      "kind": "story",
+      "title": "新联邦・启幕邀约",
+      "subtitle": "限时主线奖励 · 最高 300 星声",
+      "info": "联觉达到 14 级后，在活动期内推进第五章第一幕「锈骨的挽歌」并完成对应目标。主线会保留，限时奖励需及时领取。",
+      "from": "update",
+      "until": "2027-02-01 11:59",
+      "ref": "poster"
+    },
+    {
+      "id": "v4-crossover",
+      "kind": "event",
+      "title": "圆梦调音",
+      "subtitle": "联动返场 · 继承 3.4 进度",
+      "info": "检查剩余的捕梦波纹、铭影波纹和幻梦珊瑚。联动结束后，剩余道具将按规则转化为贝币。",
+      "from": "update",
+      "until": "2027-02-01 11:59",
+      "ref": "poster"
+    },
+    {
+      "id": "v4-compensation",
+      "kind": "reward",
+      "title": "更新与修复补偿",
+      "subtitle": "合计 600 星声 · 结晶溶剂 ×2",
+      "info": "12 月 22 日 04:00 前已创角且解锁邮件的玩家，可领取维护补偿和问题修复补偿各 300 星声。两封邮件都要在下个版本维护前领取。",
+      "from": "update",
+      "until": null,
+      "ref": "official",
+      "limit": "下版本维护前"
+    },
+    {
+      "id": "v4-chapter",
+      "kind": "story",
+      "title": "锈骨的挽歌",
+      "subtitle": "潮汐任务 · 第五章第一幕",
+      "info": "完成第四章第五幕「予以明日的花束」后解锁。也可在游戏内查看先行体验条件。限时奖励见「新联邦・启幕邀约」。",
+      "from": "update",
+      "until": null,
+      "ref": "official",
+      "permanent": true
+    },
+    {
+      "id": "v4-gold",
+      "kind": "event",
+      "title": "布法罗淘金记",
+      "subtitle": "区域探索",
+      "info": "探索布法罗山脉，寻找散落在各处的旧弹壳。",
+      "from": "update",
+      "until": null,
+      "ref": "official",
+      "permanent": true
+    },
+    {
+      "id": "v4-trail",
+      "kind": "event",
+      "title": "新邦旧痕",
+      "subtitle": "留影收集",
+      "info": "和多拉尔一起重访布法罗山脉，完成指定地点的留影收集。",
+      "from": "update",
+      "until": null,
+      "ref": "official",
+      "permanent": true
+    },
+    {
+      "id": "v4-armor",
+      "kind": "challenge",
+      "title": "铠影跃升",
+      "subtitle": "隧铠战斗",
+      "info": "在新区域挑战隧铠战斗玩法。可在活动界面查看开放条件。",
+      "from": "update",
+      "until": null,
+      "ref": "official",
+      "permanent": true
+    },
+    {
+      "id": "v4-avatar",
+      "kind": "reward",
+      "title": "阿布定制头像",
+      "subtitle": "头像兑换码 · ABBYANDAPPLE",
+      "info": "在游戏内打开设置，找到兑换码入口并输入下方代码。有效期至 2 月 2 日 04:00 刷新前。",
+      "from": "2026-12-22 04:00",
+      "until": "2027-02-02 03:59",
+      "ref": "abby",
+      "code": "ABBYANDAPPLE"
+    },
+    {
+      "id": "v4-matrix",
+      "kind": "challenge",
+      "title": "终焉矩阵・第一阶段",
+      "subtitle": "挑战活动 · 最高 400 星声",
+      "info": "完成本阶段挑战并领取星声，阶段结束时间取决于 4.1 版本维护安排。",
+      "from": "2026-12-29 04:00",
+      "until": null,
+      "ref": "poster",
+      "limit": "4.1 版本维护前"
+    },
+    {
+      "id": "v4-photo",
+      "kind": "event",
+      "title": "昔影寻踪",
+      "subtitle": "对照旧相片，探访新联邦",
+      "info": "按照片寻找相同的风景，完成对应探索任务。结束当天凌晨即截止，比角色池切换早 6 小时。",
+      "from": "2026-12-31 04:00",
+      "until": "2027-01-14 03:59",
+      "ref": "official"
+    },
+    {
+      "id": "v4-fight",
+      "kind": "challenge",
+      "title": "战域交锋",
+      "subtitle": "隧铠战斗考核",
+      "info": "参与隧铠考核，完成协同战斗目标。进入活动后可查看各阶段的解锁条件和奖励。",
+      "from": "2027-01-14 10:00",
+      "until": "2027-02-01 03:59",
+      "ref": "official"
+    },
+    {
+      "id": "v4-shell",
+      "kind": "reward",
+      "title": "壳中之梦",
+      "subtitle": "第二期限时签到",
+      "info": "第二期开启后登录游戏，到活动界面查看并领取对应签到奖励。",
+      "from": "2027-01-14 10:00",
+      "until": "2027-02-01 03:59",
+      "ref": "official"
+    },
+    {
+      "id": "v4-story",
+      "kind": "story",
+      "title": "风沙散于荒野",
+      "subtitle": "奇谭任务 · 卡卡罗",
+      "info": "推进第五章第一幕，协助安娜完成第二次竞拍，再接取卡卡罗的飞讯即可开启。",
+      "from": "2027-01-14 10:00",
+      "until": null,
+      "ref": "official",
+      "permanent": true
+    },
+    {
+      "id": "v4-search",
+      "kind": "event",
+      "title": "踏潮探历・布法罗山脉",
+      "subtitle": "每日探索委托 · 收集探历札记",
+      "info": "完成每天的活动目标以获取探历札记，每份札记可换取一次随机补给。请在活动截止前使用。",
+      "from": "2027-01-21 04:00",
+      "until": "2027-02-01 03:59",
+      "ref": "official"
+    },
+    {
+      "id": "v4-annual",
+      "kind": "reward",
+      "title": "鸣潮年度报告",
+      "subtitle": "哔哩哔哩 · 年度回顾",
+      "from": "2026-12-22 00:00",
+      "dateOnly": true,
+      "until": "2027-02-01 23:59",
+      "ref": "annual",
+      "info": "使用哔哩哔哩 App 打开年度报告，查看你的鸣潮回忆。满足活动条件后，可按指引领取星声。",
+      "url": "https://www.bilibili.com/blackboard/era/FvDL3KseNCEtHQCj.html"
+    },
+    {
+      "id": "v4-return",
+      "kind": "reward",
+      "title": "索拉里斯回归邀约",
+      "subtitle": "网页活动 · 任务兑换最高 480 星声",
+      "info": "联觉达到 8 级可参与，邀约同服好友并完成任务，使用幸运硬币兑换奖励。符合回归条件的玩家另可通过一次绑定领取 50 星声，请在绑定前核对邀请码。",
+      "from": "update",
+      "until": "2027-02-01 23:59",
+      "ref": "return"
+    }
+  ],
+  "history": [
+    [
+      "4.0",
+      "归于暮乡的旧痂",
+      "2026-12-22",
+      "安娜、露希尔",
+      "方块对决・命运博弈",
+      6045,
+      "爱弥斯、莫宁、清宵、达妮娅、露西、丽贝卡"
+    ],
+    [
+      "3.8",
+      "旧梦凋零的百合",
+      "2026-11-12",
+      "莉莉",
+      "第二索拉・未名之梦",
+      5779,
+      "西格莉卡、仇远、秧秧・玄翎、穗穗、绯雪"
+    ],
+    [
+      "3.7",
+      "镜锁妄世，心照红尘",
+      "2026-09-30",
+      "心、锁暝",
+      "团团勇者大乱斗",
+      5569,
+      "千咲、尤诺、洛瑟菈、琳奈"
+    ],
+    [
+      "3.6",
+      "蜃云灯影，凡尘剑心",
+      "2026-08-20",
+      "清宵、景燃",
+      "群声共振模拟域",
+      5354
+    ],
+    [
+      "3.5",
+      "遗音扶剑，荡梦而歌",
+      "2026-07-10",
+      "秧秧・玄翎、穗穗",
+      "悲鸣行动・无音危机",
+      5110
+    ],
+    [
+      "3.4",
+      "未选择的梦",
+      "2026-06-08",
+      "露西、丽贝卡、洛瑟菈",
+      "夜都漫游",
+      4826
+    ],
+    [
+      "3.3",
+      "自星海尽处回响",
+      "2026-04-30",
+      "绯雪、达妮娅",
+      "星弹奇游",
+      4609
+    ],
+    [
+      "3.2",
+      "于影中启明的决心",
+      "2026-03-19",
+      "西格莉卡",
+      "沿着节拍启航",
+      4448
+    ],
+    [
+      "3.1",
+      "赠予雪中的你",
+      "2026-02-05",
+      "爱弥斯、陆・赫斯",
+      "银河倾落之间",
+      4211
+    ],
+    [
+      "3.0",
+      "我们生而眺望",
+      "2025-12-25",
+      "琳奈、莫宁",
+      "拉海洛先行计划",
+      3922
+    ]
+  ],
+  "landscape": "https://media-cdn-mingchao.kurogame.com/akiwebsite/website2.0/images/1796918400000/oexcu8ytyl864dw7pt-1796990937583.jpg"
+}

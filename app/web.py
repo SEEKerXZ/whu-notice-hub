@@ -16,7 +16,7 @@ from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, Resp
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from . import config  # noqa: F401  加载 .env
-from . import db, novel, portal, projects, ratings, socs
+from . import db, novel, portal, projects, ratings, socs, wuwa
 from .delivery import Assets, Pages
 from .faq import FAQ
 
@@ -535,6 +535,23 @@ def archive_month(request: Request, month: str, page: int = 1, size: int = 30):
                           month=month, page=page, size=size)
 
 
+@app.get("/wuwa", response_class=HTMLResponse)
+def wuwa_calendar(request: Request):
+    """国服日历。使用本机快照，页面请求不访问外站。"""
+    return templates.TemplateResponse(request, "wuwa.html", {"tide": wuwa.calendar()})
+
+
+@app.get("/wuwa/calendar.ics", include_in_schema=False)
+def wuwa_ical(event: str = ""):
+    try:
+        body = wuwa.icalendar(event)
+    except ValueError:
+        return Response("未找到可导出的定时活动", status_code=404)
+    return Response(content=body, media_type="text/calendar; charset=utf-8",
+                    headers={"Content-Disposition": 'attachment; filename="wave-wuwa.ics"',
+                             "Cache-Control": "private, no-store"})
+
+
 @app.get("/build", response_class=HTMLResponse)
 def pc_studio(request: Request):
     """模拟装配真实型号，查询带来源的历史价格和公开渲染基准。"""
@@ -712,7 +729,7 @@ def sitemap() -> Response:
         rows = conn.execute("SELECT id FROM notices ORDER BY id DESC LIMIT 2000").fetchall()
     finally:
         conn.close()
-    urls = "".join(f"<url><loc>/notice/{r['id']}</loc></url>" for r in rows)
+    urls = '<url><loc>/wuwa</loc></url>' + "".join(f"<url><loc>/notice/{r['id']}</loc></url>" for r in rows)
     xml = ('<?xml version="1.0" encoding="UTF-8"?>\n'
            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
            f"{urls}</urlset>")

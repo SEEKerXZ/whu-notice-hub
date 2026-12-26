@@ -11,7 +11,7 @@ def test_desktop_gate_and_fallback(client):
     assert 'src="/static/wave-lines.svg' in html
     assert 'action="/notices"' in html
     assert 'href="/ratings" class="shortcut"' in html
-    assert html.count('class="shortcut"') == 7
+    assert html.count('class="shortcut"') == 8
     assert "prefers-reduced-motion: reduce" in html
 
 

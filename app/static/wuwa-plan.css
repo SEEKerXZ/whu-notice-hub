@@ -1,0 +1,42 @@
+#tide-plan{color:#102637;font-variant-numeric:tabular-nums}
+#tide-plan .tp-head,#tide-plan .tp-footer,#tide-plan .tp-lines p{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#tide-plan .tp-head{margin:8px 0 22px;align-items:baseline;color:#526980;font-size:13px}
+#tide-plan .tp-head h2{margin:0;color:#102637;font-size:28px;line-height:1.2;letter-spacing:-.04em}
+#tide-plan .tp-grid{display:grid;grid-template-columns:1.08fr 1fr;gap:18px}
+#tide-plan .tp-entry,#tide-plan .tp-result{min-width:0;padding:clamp(20px,3vw,36px);border:1px solid #d8e6f0;border-radius:26px;box-shadow:inset 0 1px 0 white,0 10px 32px #22609508;background:#ffffffec}
+#tide-plan .tp-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:18px 0 10px}
+#tide-plan label{display:block;min-width:0;color:#354d62;font-size:14px;font-weight:550;line-height:1.5}
+#tide-plan input:not([type=checkbox]){display:block;margin-top:6px;min-width:0;box-sizing:border-box;width:100%;height:45px;padding:0 13px;border:1px solid #d8e4ee;border-radius:13px;background:#f8fbfd;color:#102637;font:inherit;font-size:16px;transition:.18s border-color,.18s background}
+#tide-plan input:not([type=checkbox]):focus{background:white;border-color:#0076e7}
+#tide-plan input::placeholder{color:#718399;font-weight:400}
+#tide-plan input:invalid{border-color:#c54823}
+#tide-plan :focus-visible{outline:3px solid #0076e759;outline-offset:3px}
+#tide-plan .tp-entry p,#tide-plan .tp-check small{font-size:13px;color:#586e82;line-height:1.6;font-weight:400;margin:0;display:block}
+#tide-plan .tp-check,#tide-plan .tp-footer label{display:flex;align-items:center;gap:9px;cursor:pointer}
+#tide-plan input[type=checkbox]{margin:0;accent-color:#0076e7;width:18px;height:18px;cursor:pointer}
+#tide-plan .tp-check{margin-top:17px;padding:14px 0;border-block:1px solid #e5edf5;gap:12px;font-size:15px}
+#tide-plan .tp-footer{margin-top:10px}
+#tide-plan .tp-footer :is(button,label){font-size:13px;min-height:36px}
+#tide-plan .tp-footer button{appearance:none;background:#ecf5ff;color:#0064bc;border-radius:18px;border:0;font-weight:600;cursor:pointer;padding:6px 17px}
+#tide-plan .tp-footer button:hover{background:#daebff}
+#tide-plan #tp-msg:not(:empty){margin-top:6px;color:#994215}
+#tide-plan .tp-result{background:radial-gradient(ellipse at 95% 6%,#e2faf8,transparent 53%),linear-gradient(143deg,#edf5ff,#f9fcff 73%);display:flex;flex-direction:column;text-align:center;justify-content:center}
+#tide-plan #tp-for{font-size:21px;font-weight:650;overflow-wrap:anywhere}
+#tide-plan #tp-until,#tide-plan #tp-caps{font-size:13px;color:#526980;line-height:1.6;margin-top:4px}
+#tide-plan .tp-ring{position:relative;width:min(228px,100%);margin:13px auto 5px;isolation:isolate}
+#tide-plan .tp-ring svg{display:block;width:100%;height:auto;filter:drop-shadow(0 7px 12px #2564a318)}
+#tide-plan .tp-ring circle[id]{stroke-dasharray:100;stroke-dashoffset:100;transition:stroke-dashoffset .48s cubic-bezier(.2,.75,.3,1)}
+#tide-plan .tp-ring>div{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;font-size:13px;color:#526980}
+#tide-plan #tp-have{font-weight:700;font-size:clamp(36px,5vw,52px);line-height:1.15;letter-spacing:-.055em;color:#102637;margin:5px 0}
+#tide-plan #tp-have.tp-long{font-size:27px}
+#tide-plan .tp-lines{margin-top:21px;padding:4px 15px;background:#ffffffd9;box-shadow:0 5px 12px #2775ba08;border-radius:17px;border:1px solid white}
+#tide-plan .tp-lines p{font-size:13px;color:#465f76;padding:13px 0;line-height:1.5;margin:0;gap:5px 10px}
+#tide-plan .tp-lines p+p{border-top:1px solid #e4edf5}
+#tide-plan .tp-lines span::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;background:#0076e7}
+#tide-plan .tp-lines p+p span::before{background:#5ad8cc}
+#tide-plan .tp-lines b{color:#102637;font-weight:600;text-align:right;flex:1 1 176px;text-wrap:balance}
+#tide-plan .tp-rules{font-size:14px;color:#50667b;line-height:1.8;margin:17px 3px}
+#tide-plan .tp-rules summary{cursor:pointer;color:#0064bc;font-weight:550;padding:6px 0}
+#tide-plan .tp-rules a{color:#0064bc;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:760px){#tide-plan .tp-grid{grid-template-columns:minmax(0,1fr);gap:14px}#tide-plan .tp-head{margin-bottom:14px}#tide-plan .tp-ring{width:188px}#tide-plan .tp-fields{gap:11px}#tide-plan .tp-entry,#tide-plan .tp-result{padding:18px;border-radius:21px}#tide-plan .tp-lines{padding-inline:10px}}
+@media(prefers-reduced-motion:reduce){#tide-plan .tp-ring circle[id],#tide-plan input:not([type=checkbox]){transition:none}}

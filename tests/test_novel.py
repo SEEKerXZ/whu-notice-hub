@@ -80,5 +80,5 @@ def test_home_has_novel_entry(client):
     html = client.get("/").text
     assert "小说连载" in html
     assert 'href="/novel"' in html
-    assert "七个板块" in html
+    assert "八个板块" in html
     assert "100 章" in html

@@ -1,0 +1,26 @@
+<section id="tide-calendar" class="tide-view" aria-labelledby="tc-title">
+  <div class="tc-wrap">
+    <div class="tc-head">
+      <h2 id="tc-title">版本日历</h2>
+      <div class="tc-switch" role="group" aria-label="时间跨度">
+        <button type="button" data-mode="full" aria-pressed="true">整版本</button>
+        <button type="button" data-mode="month" aria-pressed="false">按月</button>
+      </div>
+      <button type="button" class="tc-today">今天</button>
+    </div>
+    <div class="tc-sheet">
+      <div class="tc-tools">
+        <div class="tc-nav">
+          <button type="button" class="tc-prev" aria-label="向前浏览"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg></button>
+          <strong class="tc-range" aria-live="polite"></strong>
+          <button type="button" class="tc-next" aria-label="向后浏览"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg></button>
+        </div>
+        <div class="tc-filters" role="group" aria-label="筛选日程"></div>
+      </div>
+      <div class="tc-viewport" tabindex="0" role="region" aria-label="活动时间轴，横向滑动浏览，选中日期后用方向键切换"></div>
+      <div class="tc-caption"><span>日期可点选，活动可查看详情</span><span>国服时间 UTC+8</span></div>
+    </div>
+    <div class="tc-summary" aria-live="polite" aria-atomic="true"></div>
+    <div class="tc-agenda"></div>
+  </div>
+</section>

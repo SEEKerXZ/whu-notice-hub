@@ -82,6 +82,13 @@ def cmd_crawl(args) -> int:
     total_dup = sum(r.duplicate for r in results)
     print(f"\n新增 {total_new} 条（受众过滤 {total_skipped}，标题级 {total_limited}，跨栏目重复 {total_dup}），"
           f"当前库内共 {db.count_notices(conn)} 条。")
+    # Keep the news mirror separate from WHU notices and outbound digests.
+    if not args.source:
+        try:
+            from .wuwa import refresh_news
+            log.info("鸣潮官网公告已核对 %d 条", refresh_news())
+        except Exception as exc:  # noqa: BLE001 - optional source, retain previous snapshot
+            log.warning("鸣潮官网暂不可用，保留上次快照 (%s)", type(exc).__name__)
     return 0
 
 

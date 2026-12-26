@@ -14,7 +14,7 @@ def isolated_request_history(monkeypatch):
 
 def test_lab_navigation_and_home_counts(client):
     home = client.get("/").text
-    assert home.count('class="shortcut"') == 7
+    assert home.count('class="shortcut"') == 8
     assert 'aria-label="互动解析"' in home
     for path in ["/", "/notices", "/about", "/ratings"]:
         html = client.get(path).text
