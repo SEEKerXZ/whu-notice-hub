@@ -1,0 +1,77 @@
+.lab-links {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:24px 0 0}
+.lab-link {--hue:#0068aa;--wash:#eff8ff;display:flex;align-items:center;gap:17px;position:relative;
+  padding:8px clamp(18px,2.3vw,32px) 8px 17px;border-radius:24px;min-height:104px;
+  border:1px solid #1b4e7512;background:linear-gradient(110deg,var(--wash),#f9fcff);color:var(--hue);
+  transition:box-shadow .3s,transform .3s}
+.lab-glyph {width:clamp(78px,7.25vw,96px);height:auto;flex:none;filter:drop-shadow(0 5px 4px #1142811c);transition:transform .4s}
+.lab-language {--hue:#6547c9;--wash:#f4f0ff}
+.lab-link span {display:grid;gap:4px}
+.lab-link strong {font-size:clamp(1.01rem,1.4vw,1.22rem);font-weight:635;color:#162038}
+.lab-link small {font-size:clamp(.82rem,1.05vw,.94rem);line-height:1.55;color:#58647a}
+.lab-link i {width:10px;height:10px;flex:none;border:solid currentColor;border-width:1.8px 1.8px 0 0;
+  transform:rotate(45deg);margin-left:auto;transition:translate .32s}
+.lab-link:is(:hover,:active,:focus-visible) strong {color:var(--hue)}
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  .lab-link:hover {box-shadow:inset 1px 1px 2px white,0 12px 30px -15px #23446636;transform:translateY(-2px)}
+  .lab-link:hover .lab-glyph {transform:scale(1.06) translateY(-2px)}
+  .lab-link:hover i {translate:3px}
+}
+.lab-cross {font-size:.9rem;color:#0662ad;display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;border-top:1px solid var(--line);margin:36px auto 0;padding-top:18px}
+.lab-cross a {min-height:44px;display:flex;align-items:center}
+.lab-cross a:hover {text-decoration:underline}
+.lab-cross a:last-child {margin-left:auto}
+#aiLab+.lab-cross {max-width:1000px}
+@media (max-width:800px) {
+  .lab-links {gap:10px;margin-top:18px}
+  .lab-link {gap:8px;padding:10px 12px;border-radius:19px}
+  .lab-link strong {font-size:.965rem}
+  .lab-link small {font-size:.792rem}
+  .lab-link i {width:7px;height:7px}
+  .lab-cross {font-size:.82rem;gap:4px 16px;margin-top:22px;padding-top:10px}
+  .lab-cross a:last-child {margin-left:0}
+}
+@media (max-width:620px) {
+  .lab-link {display:flex;flex-direction:column;text-align:center;gap:3px;padding:8px 6px 14px}
+  .lab-link span {gap:3px}
+  .lab-link strong {font-size:clamp(.845rem,3.87vw,1.05rem)}
+  .lab-link small {font-size:clamp(.73rem,3.15vw,.85rem);text-wrap:balance;line-height:1.45}
+  .lab-glyph {width:72px}
+  .lab-link i {position:absolute;right:14px;top:19px}
+}
+
+.lab-links{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.lab-link{padding:10px clamp(12px,1.25vw,18px);gap:clamp(8px,1vw,16px)}
+.lab-studio{--hue:#007b71;--wash:#e5fbf6}
+.lab-glyph{width:clamp(66px,6.95vw,92px)}
+.lab-link small{text-wrap:balance}
+.lab-link strong{font-size:clamp(.98rem,1.34vw,1.17rem)}
+.board-switch{display:flex;align-items:center;justify-content:flex-end;gap:12px;position:relative;z-index:1;height:0;top:clamp(57px,6vw,86px)}
+.board-switch a{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 21px;background:linear-gradient(120deg,#0b77e0,#1450c5);color:white;border-radius:100px;box-shadow:0 5px 15px #035db521;white-space:nowrap;font-weight:600;font-size:15px;transition:transform .25s}
+.board-switch a:hover{color:white;transform:translateY(-2px)}
+.board-switch svg{width:18px;height:18px}
+.board-switch + #boardLab .bl-head>p{display:none}
+@media(max-width:960px){
+ .lab-link{flex-direction:column;text-align:center;gap:5px;padding:10px 7px 14px}
+ .lab-link i{position:absolute;right:16px;top:21px;width:7px;height:7px}
+ .lab-link strong{font-size:15px}
+ .lab-link small{font-size:12px}
+ .lab-links{gap:9px}
+}
+@media(max-width:800px){
+ .board-switch{top:54px}
+ .board-switch a{padding:0 15px;gap:6px;font-size:14px}
+ .board-switch + #boardLab .bl-head>p{display:block;margin-top:7px}
+ .board-switch + #boardLab h1{font-size:clamp(23px,6vw,30px)}
+}
+@media(max-width:620px){
+ .lab-links{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .lab-link strong{font-size:clamp(.85rem,3.92vw,1.05rem)}
+ .lab-link small{font-size:clamp(.73rem,3.16vw,.85rem)}
+ .lab-studio{grid-column:1/-1;grid-row:1;flex-direction:row;text-align:left;padding:6px 19px;gap:15px;min-height:84px}
+ .lab-studio i{position:static}
+}
+@media(max-width:400px){
+ .board-switch{top:48px}
+ .board-switch a{padding:0 12px;font-size:13px}
+ .board-switch svg{display:none}
+}

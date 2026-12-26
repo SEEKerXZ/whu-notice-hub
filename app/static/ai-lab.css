@@ -1,0 +1,117 @@
+/* Wave • language model lab */
+#aiLab{--blue:#0066ca;--muted:#54677f;--panel:#edf4ff;--grad:linear-gradient(112deg,#0068d5,#5454dc 80%,#8350ea);max-width:1000px;margin:clamp(28px,4vw,56px) auto 0;color:#152035}
+#aiLab button{cursor:pointer;touch-action:manipulation;white-space:nowrap;font:inherit;color:inherit;background:none;border:0;padding:0;line-height:1.35}
+#aiLab button:disabled{cursor:default;opacity:.38}
+#aiLab :is(button,input,summary):focus-visible{outline:3px solid #3384ed;outline-offset:3px}
+#aiLab .al-top,#aiLab .al-footer,#aiLab .al-tem,#aiLab .al-switch{display:flex;align-items:center}
+#aiLab .al-top{justify-content:space-between;gap:12px}
+#aiLab h1{font-size:clamp(30px,3.8vw,48px);line-height:1.25;letter-spacing:-.045em}
+#aiLab h1 span{color:#1063cc;background:var(--grad);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+#aiLab .al-lead{font-size:1.02rem;color:var(--muted);margin:9px 0 28px}
+#aiLab .al-switch{padding:4px;background:#edf1f6;border-radius:50px;flex:none}
+#aiLab .al-switch button{padding:8px 22px;font-size:.94rem;border-radius:50px;min-height:36px;color:var(--muted)}
+#aiLab .al-switch [aria-pressed=true]{color:var(--blue);font-weight:600;background:#fff;box-shadow:0 1px 5px #0c305423}
+#aiLab .al-box{border:1px solid #dce4f0;border-radius:32px;box-shadow:0 24px 65px -36px #20488846,0 6px 18px #11234d05;overflow:hidden;background:white}
+#aiLab .al-prompt{padding:23px 12px 28px;background:radial-gradient(ellipse at 78% 10%,#e8e6ffb3,transparent 60%),radial-gradient(ellipse at 19% 50%,#cff3ffc4,transparent 60%),#f4f8ff;position:relative;text-align:center}
+#aiLab .al-prompt small,#aiLab .al-answer small{font-size:.82rem;color:var(--muted);letter-spacing:.12em}
+#aiLab .al-prompt p{margin:5px 0 0;line-height:1.5;letter-spacing:.03em;font-size:clamp(1.2rem,3vw,1.95rem);font-weight:600}
+#aiLab .al-prompt p span{color:var(--blue)}
+#aiLab em{font-style:normal;color:#674ada;font-weight:600}
+#aiLab .al-prompt i{display:inline-block;height:.99em;width:3px;border-radius:4px;vertical-align:-.07em;margin-left:.18em;background:#625ed9}
+#aiLab .al-steps{display:grid;grid-template-columns:repeat(5,1fr);background:#f8faff;border-block:1px solid #dde6f5;padding-inline:clamp(8px,4vw,42px)}
+#aiLab .al-steps button{position:relative;min-height:54px;color:var(--muted);font-size:.965rem}
+#aiLab .al-steps b{margin-right:.5em;color:#637792;font-size:.78rem;font-variant-numeric:tabular-nums;font-weight:500}
+#aiLab .al-steps [aria-current],#aiLab .al-steps [aria-current] b{color:var(--blue);font-weight:650}
+#aiLab .al-steps [aria-current]:after{content:"";height:3px;width:65%;position:absolute;left:17.5%;bottom:-1px;background:var(--grad);border-radius:6px}
+#aiLab .al-stage{text-align:center;padding:27px 5% 18px}
+#aiLab h2{font-size:clamp(1.25rem,2.3vw,1.55rem);line-height:1.45;letter-spacing:-.02em}
+#aiLab #alTip{font-size:.94rem;color:var(--muted);line-height:1.65;margin:4px 0 0}
+#aiLab #alViz{max-width:736px;min-height:235px;margin:20px auto 0;display:flex;flex-direction:column;justify-content:center}
+#aiLab .al-node{border:1px solid #a4caff;box-shadow:0 4px 14px #3676e615,inset 0 2px 3px #fff;background:linear-gradient(135deg,#e7f7ff,#ecedff);border-radius:40px;color:#215eb7;padding:6px 24px;font-size:.91rem;font-weight:600;align-self:center}
+#aiLab .al-lines{display:block;width:100%;height:65px;color:#4886ed}
+#aiLab .al-grid{display:grid;grid-template-columns:repeat(var(--count),minmax(0,1fr))}
+#aiLab .al-grid button{margin:0 5%;padding:11px 0 9px;border:1px solid #d4e1f5;border-radius:16px;background:linear-gradient(157deg,#fcfdff,#f3f7ff);box-shadow:0 4px 11px #334d970a;font-size:1.08rem;font-weight:600}
+#aiLab .al-grid small{display:block;margin-top:4px;font-size:.78rem;color:#526782;letter-spacing:.01em;font-variant-numeric:tabular-nums;font-weight:450}
+#aiLab .al-grid [aria-pressed=true]{background:var(--grad);color:white;border-color:#2270d3;box-shadow:0 4px 14px #2c67eb36,inset 0 1px 2px #ffffff5c}
+#aiLab .al-grid [aria-pressed=true] small{color:white}
+#aiLab .al-grid .al-later{background:#f5f5f7;border-style:dashed;color:#6a7487}
+#aiLab .al-merge{transform:scaleY(-1)}
+#aiLab .al-note{color:var(--muted);font-size:.9rem;line-height:1.7;margin:19px auto 0;max-width:620px;text-wrap:pretty}
+#aiLab .al-note strong{color:#1c56a8;font-weight:600}
+#aiLab .al-vec,#aiLab .al-probs,#aiLab .al-tem{width:min(560px,100%);margin-inline:auto}
+#aiLab .al-vec{margin-top:15px}
+#aiLab .al-row{display:grid;grid-template-columns:55px 1fr 64px;align-items:center;gap:12px;margin-top:7px;min-height:24px;font-size:.92rem}
+#aiLab .al-row span{text-align:left}
+#aiLab .al-row b{text-align:right;font-weight:550;font-variant-numeric:tabular-nums}
+#aiLab .al-bar{position:relative;height:12px;border-radius:20px;background:#edf2fa;overflow:hidden}
+#aiLab .al-axis:after{content:"";position:absolute;height:100%;top:0;left:50%;width:1px;background:#a1b0cc}
+#aiLab .al-bar i{position:absolute;left:0;top:0;height:100%;background:linear-gradient(105deg,#52a4ff,#4475dc);border-radius:20px}
+#aiLab .al-row:nth-child(2) .al-axis i{background:linear-gradient(100deg,#47c8c9,#039879)}
+#aiLab .al-row:nth-child(3) .al-axis i,#aiLab .al-max .al-bar i{background:var(--grad)}
+#aiLab .al-max{color:#3450ba;font-weight:650}
+#aiLab .al-tem{gap:16px;margin-bottom:4px;font-size:.94rem}
+#aiLab .al-tem input{flex:1;min-width:0;accent-color:var(--blue);cursor:pointer;height:34px}
+#aiLab .al-tem output{font-weight:600;color:var(--blue);font-variant-numeric:tabular-nums;width:44px;padding:4px;border-radius:9px;background:var(--panel)}
+#aiLab .al-answer strong{display:block;color:#5347d4;font-size:2.5rem;line-height:1.4}
+#aiLab .al-answer p{color:var(--muted);margin-top:9px;font-size:.84rem}
+#aiLab .al-answer div{font-size:clamp(1.05rem,2.1vw,1.36rem);font-weight:600}
+#aiLab .al-footer{padding:16px clamp(16px,4vw,45px);border-top:1px solid #e6ecf5;gap:25px;font-size:.96rem}
+#aiLab .al-footer button{min-height:44px;color:var(--blue);font-weight:520}
+#aiLab .al-footer [data-action=reset]{margin-right:auto;color:var(--muted)}
+#aiLab .al-footer [data-action=next]{display:inline-flex;align-items:center;justify-content:center;gap:10px;background:linear-gradient(120deg,#0876dc,#0459c3);color:white;border-radius:50px;min-width:152px;padding:11px 20px;box-shadow:0 5px 15px -5px #065ec454}
+#aiLab .al-details{margin:23px 0 0;border-bottom:1px solid #e3e9f1;padding:0 0 12px;font-size:.92rem;color:var(--muted)}
+#aiLab .al-details summary{cursor:pointer;color:#2c466a;font-weight:550;list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:43px}
+#aiLab .al-details summary:after{content:"+";font-size:1.4rem}
+#aiLab .al-details[open] summary:after{content:"−"}
+#aiLab .al-details p{line-height:1.8;margin:10px 0}
+#aiLab .al-caption{font-size:.83rem;color:var(--muted);margin-top:15px}
+@media(hover:hover){
+  #aiLab .al-grid button:hover{border-color:#51a2ff}
+  #aiLab .al-steps button:hover,#aiLab .al-switch button:hover{color:var(--blue)}
+  #aiLab .al-footer button:enabled:hover{filter:brightness(.9)}
+}
+@media(prefers-reduced-motion:no-preference){
+  #aiLab .al-probs i,#aiLab button{transition:width .24s,background-color .2s,color .2s,transform .2s}
+  #aiLab .al-footer button:active{transform:scale(.97)}
+  #aiLab .al-lines path{stroke-dasharray:700;animation:al-trace .55s ease-out both}
+  #aiLab .al-answer strong,#aiLab .al-vec,#aiLab .al-probs{animation:al-rise .32s ease-out}
+  @keyframes al-trace{from{stroke-dashoffset:700}to{stroke-dashoffset:0}}
+  @keyframes al-rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+}
+@media(max-width:660px){
+  #aiLab{margin-top:24px}
+  #aiLab .al-top{flex-wrap:wrap;gap:12px}
+  #aiLab h1{font-size:clamp(1.3rem,5.7vw,1.8rem)}
+  #aiLab .al-switch button{padding:6px 13px;font-size:.855rem;min-height:34px}
+  #aiLab .al-lead{font-size:.9rem;margin:8px 0 18px}
+  #aiLab .al-box{border-radius:23px}
+  #aiLab .al-prompt{padding:15px 5px 18px}
+  #aiLab .al-prompt p{font-size:clamp(16px,4.55vw,22px);letter-spacing:0}
+  #aiLab .al-steps button{font-size:.835rem;min-height:52px}
+  #aiLab .al-steps b{display:block;font-size:.67rem;margin:0 0 1px}
+  #aiLab .al-stage{padding:22px 3% 13px}
+  #aiLab #alTip{font-size:.86rem;margin:5px 5px 0}
+  #aiLab .al-grid button{font-size:clamp(12px,3.5vw,16px);margin:0 1px;border-radius:10px;padding:10px 0}
+  #aiLab .al-grid small{font-size:clamp(9px,2.65vw,12px);letter-spacing:-.04em}
+  #aiLab #alViz{min-height:230px;margin-top:12px}
+  #aiLab .al-note{margin:15px 6px 0;font-size:.81rem}
+  #aiLab .al-row{grid-template-columns:46px 1fr 50px;gap:6px;font-size:.825rem}
+  #aiLab .al-tem,#aiLab .al-vec,#aiLab .al-probs{padding-inline:6px}
+  #aiLab .al-tem{gap:10px;font-size:.9rem}
+  #aiLab .al-lines{height:50px}
+  #aiLab .al-footer{gap:13px;padding:13px 15px;font-size:.875rem}
+  #aiLab .al-footer [data-action=next]{min-width:0;padding-inline:14px;gap:4px}
+  #aiLab .al-footer [data-action=next] svg{width:15px}
+  #aiLab .al-details{font-size:.83rem}
+}
+@media(max-width:370px){
+  #aiLab .al-footer{gap:9px;padding-inline:10px;font-size:13px}
+  #aiLab .al-switch button{padding-inline:9px}
+  #aiLab .al-top{gap:4px}
+  #aiLab .al-footer [data-action=next]{padding-inline:10px}
+}
+@media(forced-colors:active){
+  #aiLab h1 span{-webkit-text-fill-color:currentColor}
+  #aiLab [aria-pressed=true],#aiLab [aria-current]{outline:2px solid Highlight}
+  #aiLab .al-bar i{background:Highlight}
+}

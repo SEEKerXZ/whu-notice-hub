@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} · 修远Eker的Wave{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="/static/lab-links.css?v=2">
+<link rel="stylesheet" href="/static/{{ module }}.css?v=1">
+{% endblock %}
+{% block content %}
+{% if module == 'board' %}
+<nav class="board-switch" aria-label="装机玩法"><a href="/build"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="m12 2 9.5 5.1v10L12 22l-9.5-5V7.1Z M2.5 7.1 12 12l9.5-4.9M12 12v10M7 4.8l9.6 5"/></svg>去装机跑分 <span aria-hidden="true">›</span></a></nav>
+{% endif %}
+<div id="{{ mount }}"><noscript><h1>{{ title }}</h1><p>请启用 JavaScript 体验交互演示。也可以打开下方资料阅读。</p></noscript></div>
+<nav class="lab-cross" aria-label="延伸阅读">
+  <a href="/#explore">‹ 首页内容</a>
+  {% if module == 'board' %}
+  <a href="https://dlcdnets.asus.com/pub/ASUS/mb/LGA1700/PRIME_B760-PLUS/E21602_PRIME_B760-PLUS_UM_WEB.pdf?model=PRIME+B760-PLUS-CSM#page=12" rel="noopener noreferrer" target="_blank">对照实物主板手册（PDF）↗</a>
+  <a href="/ai-lab">AI 可视化解析 ›</a>
+  {% else %}
+  <a href="https://arxiv.org/abs/1706.03762" target="_blank" rel="noopener noreferrer">阅读 Transformer 原论文 ↗</a>
+  <a href="/board">3D 主板解析 ›</a>
+  {% endif %}
+</nav>
+<script defer src="/static/{{ module }}.js?v=1"></script>
+{% endblock %}

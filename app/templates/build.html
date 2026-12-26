@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}3D 装机工坊 · 修远Eker的Wave{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="/static/build.css?v=4">
+<link rel="stylesheet" href="/static/build-bench.css?v=4">
+{% endblock %}
+{% block content %}
+<section id="buildLab" aria-label="装机模拟器">
+  <noscript>请启用 JavaScript 体验模拟装机，或<a href="/board">查看主板解析</a>。</noscript>
+  <div class="pc-heading">
+    <h1><span>3D</span> 装机工坊</h1>
+    <div class="pc-tools">
+      <button data-act="mode" aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 4h14l-1 7a6.1 6.1 0 0 1-12 0ZM5 6H2a6 6 0 0 0 5 7M19 6h3a6 6 0 0 1-5 7M12 17v4m-4 0h8"/></svg><span id="pcMode">自由装机</span><i></i></button>
+      <button data-act="kits" aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7Zm-10 10 10 5 10-5M2 17l10 5 10-5"/></svg>方案</button>
+    </div>
+  </div>
+  <div class="pc-boardline">
+    <button data-slot="board" id="pcBoard" aria-haspopup="dialog"><span id="pcBoardTitle"></span><b>换主板 ⇄</b></button>
+    <button data-act="all" id="libCount" aria-haspopup="dialog">全部配件</button>
+  </div>
+  <div id="pcGoal" hidden></div>
+  <div class="pc-grid">
+    <div class="pc-left">
+      <div class="pc-stage">
+        <canvas id="pcCanvas" tabindex="0" aria-label="3D 装机台。拖动或按方向键旋转，点高亮插槽装入配件，也可以使用下面的按钮操作。"></canvas>
+        <div class="pc-progress"><span class="pc-led"></span><span id="pcCount"></span></div>
+        <div class="pc-view">
+          <button data-view="reset" aria-label="复位视角"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4v6h6M3.5 10a8.5 8.5 0 1 1 1 7"/></svg></button>
+          <button data-view="out" aria-label="缩小">−</button>
+          <button data-view="in" aria-label="放大">+</button>
+        </div>
+        <div class="pc-instruct" id="pcMotion">拖动旋转 · 点高亮位置装入</div>
+      </div>
+      <div id="pcSlots" role="group" aria-label="选择装配位置"></div>
+    </div>
+    <div class="pc-shop">
+      <div class="pc-top"><h2 id="pcTitle"></h2><button data-act="remove" hidden>拆下</button><button data-act="cycle" title="预览下一批配件">换一批</button><button id="pcInfo" data-act="library" aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.7"/><path d="m15 15 6 6"/></svg><span></span></button></div>
+      <div id="pcChoices" role="group" aria-label="可选型号"></div>
+      <p id="pcTip"></p>
+      <button data-act="install" class="pc-primary"></button>
+    </div>
+  </div>
+  <div id="pcWarning" hidden></div>
+  <div class="pc-bottom">
+    <div class="pc-metric"><span>参考合计 · 元</span><b id="pcCost"></b></div>
+    <div class="pc-metric"><span>参考电源</span><b id="pcPower"></b></div>
+    <div class="pc-edit"><button data-act="undo" disabled><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 5-6 6 6 6M3 11h12a6 6 0 0 1 6 6v2"/></svg>撤销</button><button data-act="clear" disabled>清空</button></div>
+    <button data-act="run" class="pc-run"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2v10M6.6 5a9 9 0 1 0 10.8 0"/></svg>开机看跑分</button>
+  </div>
+  <div id="pcMessage" role="status"></div>
+  <div class="pc-foot">
+    <a href="/board">‹ 3D 主板解析</a>
+    <button data-act="help">数据与来源</button>
+    <span>人民币历史参考价 · 含主板 <span id="pcBase"></span></span>
+  </div>
+  <dialog id="pcDialog" aria-label="装机选项">
+    <button type="button" aria-label="关闭" data-act="close">×</button>
+    <div id="pcContent"></div>
+  </dialog>
+</section>
+<script defer src="/static/build-data.js?v=4"></script>
+<script defer src="/static/build-engine.js?v=4"></script>
+<script defer src="/static/build-scene.js?v=4"></script>
+<script defer src="/static/build-bench.js?v=4"></script>
+<script defer src="/static/build.js?v=4"></script>
+{% endblock %}

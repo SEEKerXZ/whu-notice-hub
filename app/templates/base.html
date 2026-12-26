@@ -60,7 +60,7 @@
   </script>
 </head>
 {% set path = request.url.path %}
-{% set discovery = path.startswith(('/projects','/videos','/tools')) %}
+{% set discovery = path in ('/board','/build','/ai-lab') or path.startswith(('/projects','/videos','/tools')) %}
 {% set benchmark = path.startswith(('/ratings','/benchmark','/soc')) %}
 {% set notices = path.startswith(('/notice','/archive','/source','/category')) %}
 {% macro here(active) %}{% if active %} aria-current="page"{% endif %}{% endmacro %}
@@ -84,6 +84,9 @@
           <a href="/videos"{{ here(path == '/videos') }}>视频推荐</a>
           <a href="/projects"{{ here(path.startswith('/projects')) }}>项目分享</a>
           <a href="/tools"{{ here(path == '/tools') }}>便捷工具</a>
+          <a href="/board"{{ here(path == '/board') }}>3D 主板解析</a>
+          <a href="/build"{{ here(path == '/build') }}>3D 装机工坊</a>
+          <a href="/ai-lab"{{ here(path == '/ai-lab') }}>AI 可视化解析</a>
         </div>
       </details>
       <details class="nav-group" data-tone="benchmark"{% if benchmark %} data-current{% endif %}>
@@ -101,7 +104,7 @@
       <details class="mobile-nav">
         <summary class="icon-btn" aria-label="网站菜单"><span></span></summary>
         <nav aria-label="移动导航">
-          {% for url, label in [('/', '首页'),('/notices','通知聚合'),('/videos','视频推荐'),('/projects','项目分享'),('/tools','便捷工具'),('/ratings','AI Benchmark'),('/soc','手机芯片'),('/novel','小说连载'),('/archive','按月归档'),('/about','关于')] %}
+          {% for url, label in [('/', '首页'),('/notices','通知聚合'),('/videos','视频推荐'),('/projects','项目分享'),('/tools','便捷工具'),('/board','3D 主板解析'),('/build','3D 装机工坊'),('/ai-lab','AI 可视化解析'),('/ratings','AI Benchmark'),('/soc','手机芯片'),('/novel','小说连载'),('/archive','按月归档'),('/about','关于')] %}
           <a href="{{ url }}"{{ here(path == url) }}>{{ label }}</a>
           {% endfor %}
         </nav>

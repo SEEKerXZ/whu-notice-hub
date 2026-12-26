@@ -565,6 +565,28 @@ def archive_month(request: Request, month: str, page: int = 1, size: int = 30):
                           month=month, page=page, size=size)
 
 
+@app.get("/build", response_class=HTMLResponse)
+def pc_studio(request: Request):
+    """模拟装配真实型号，查询带来源的历史价格和公开渲染基准。"""
+    return templates.TemplateResponse(request, "build.html", {})
+
+
+@app.get("/board", response_class=HTMLResponse)
+def board_explorer(request: Request):
+    """交互式台式机主板示意模型。"""
+    return templates.TemplateResponse(request, "lab.html", {
+        "title": "3D 主板解析", "mount": "boardLab", "module": "board",
+    })
+
+
+@app.get("/ai-lab", response_class=HTMLResponse)
+def ai_explorer(request: Request):
+    """用一个小型教学模型演示文本生成。"""
+    return templates.TemplateResponse(request, "lab.html", {
+        "title": "AI 可视化解析", "mount": "aiLab", "module": "ai-lab",
+    })
+
+
 @app.get("/intro", include_in_schema=False)
 def site_intro():
     """Keep older bookmarks, including /intro#explore, on the new home page."""
