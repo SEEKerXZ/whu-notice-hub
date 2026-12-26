@@ -259,9 +259,13 @@ def text_hash(value: str) -> str:
 def query_notices(conn: sqlite3.Connection, *, source: str | None = None,
                   category: str | None = None, q: str | None = None,
                   min_score: int | None = None, has_deadline: bool = False,
-                  month: str | None = None,
+                  month: str | None = None, preview: bool = False,
                   limit: int = 50, offset: int = 0) -> list[sqlite3.Row]:
-    sql = ["SELECT n.*, s.name AS source_name FROM notices n LEFT JOIN sources s ON s.code=n.source_code "
+    # Lists and RSS never display article bodies, JSON blobs or version metadata.
+    fields = ("n.id, n.url, n.title, n.restricted, n.fallback_url, n.published_at, "
+              "n.first_seen_at, n.category, n.importance, n.source_code, n.deadline_date, "
+              "n.summary" if preview else "n.*")
+    sql = [f"SELECT {fields}, s.name AS source_name FROM notices n LEFT JOIN sources s ON s.code=n.source_code "
            "WHERE n.status <> 'archived'"]
     args: list = []
     if source:

@@ -269,20 +269,23 @@ function paint(){
  }
  label(hover>=0?hover:selected)
 }
-let last=0;
+let last=0,visible=true;
 const reduce=matchMedia('(prefers-reduced-motion:reduce)');
 function tick(now){
- frame=0;
+ frame=0;if(!visible||document.hidden||!W||!H)return;
  const k=reduce.matches?1:1-Math.exp(-bounds(now-last,14,40)/72);last=now;
  cx+=(tx-cx)*k;cz+=(tz-cz)*k;zoom+=(wanted-zoom)*k;
  if(Math.abs(tx-cx)+Math.abs(tz-cz)+50*Math.abs(zoom-wanted)>.1)pending();
  else {cx=tx;cz=tz;zoom=wanted}
  paint()
 }
-function pending(){if(!frame)frame=requestAnimationFrame(tick)}
+function pending(){if(!frame&&visible&&!document.hidden)frame=requestAnimationFrame(tick)}
 function size(){
- W=c.clientWidth;H=c.clientHeight;dpr=Math.min(2,devicePixelRatio||1);
- if(W<1||H<1)return;
+ const w=c.clientWidth,h=c.clientHeight;
+ if(w<1||h<1)return;
+ const scale=Math.min(2,devicePixelRatio||1,Math.sqrt(1800000/(w*h)));
+ if(W===w&&H===h&&dpr===scale)return;
+ W=w;H=h;dpr=scale;
  c.width=Math.round(W*dpr);c.height=Math.round(H*dpr);pending()
 }
 function hit(x,y){
@@ -364,5 +367,11 @@ c.addEventListener('keydown',e=>{
  else return;
  e.preventDefault();pending()
 });
-new ResizeObserver(size).observe(c);size();select(0,false)
+new ResizeObserver(size).observe(c);
+if('IntersectionObserver' in window)new IntersectionObserver(entries=>{
+ visible=entries[0].isIntersecting;
+ if(visible)pending()
+}).observe(c);
+document.addEventListener('visibilitychange',pending);
+size();select(0,false)
 })();

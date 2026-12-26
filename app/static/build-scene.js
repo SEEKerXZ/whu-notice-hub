@@ -11,6 +11,9 @@ let build={}, active=-1, preview=null, running=false;
 let hover=-1,yaw=.28,pitch=.69,zoom=1,wanted=1,cx=122,cz=152;
 let W,H,dpr,frame=0,sy,cy,sp,cp,f,ox,oy,hits=[],lift=0;
 let extent=0,time=0,spin=0,last=0,visible=true,slotLabel=null,installed=keys.map(()=>-1e9);
+const dialog=document.getElementById('pcDialog');
+const covered=()=>dialog?.open&&!dialog.classList.contains('pc-boot');
+let previewUntil=0;
 const heightAtInstall=keys.map(()=>48);
 const accent=['','#4cbeee','#649aff','#a490ff'], hot=['','#82fff1','#72e5ff','#e5a1ff'];
 let board=Object.create(null),hue,lit,painted,boardText;
@@ -34,7 +37,7 @@ function unit(i,x,z,w,d,h,draw){units.push({i,x,z,w,d,h,draw})}
 function activePart(i){return active===i&&preview||build[keys[i]]}
 function movement(i){
  if(reduce.matches)return 0;
- if(active===i&&preview)return 25+Math.sin(time*.003)*3;
+ if(active===i&&preview)return 25+Math.sin(time*.003)*3*bounds((previewUntil-time)/580,0,1);
  const t=bounds((time-installed[i])/580,0,1);
  return heightAtInstall[i]*(1-t)**2*(1+1.5*t)-1.1*Math.sin(Math.PI*t*3)*Math.sin(Math.PI*t)
 }
@@ -542,27 +545,33 @@ function update(next,slot,example,run){
    else if(!part)installed[i]=-1e9
  }
  build={...next};active=keys.indexOf(slot);preview=active>=0?example:null;running=!!run;
+ previewUntil=preview?now+3050:0;
  hover=-1;pending()
 }
 function tick(now){
- frame=0;if(!visible||document.hidden)return;
+ frame=0;if(!visible||document.hidden||covered())return;
  const dt=bounds(now-last,0,48);
  const goal=build.psu||active===5?1:0;
  const moving=Math.abs(extent-goal)>.002||Math.abs(zoom-wanted)>.002;
  const recently=installed.some(t=>now-t<680);
- if(!moving&&!recently&&(running||preview)&&dt<31){pending();return}
+ const floating=preview&&now<previewUntil;
+ if(!moving&&!recently&&(running||floating)&&dt<31){pending();return}
  last=now;time=now;
  const speed=reduce.matches?1:1-Math.exp(-dt/80);
  zoom+=(wanted-zoom)*speed;extent+=(goal-extent)*speed;
  if(!moving||reduce.matches){zoom=wanted;extent=goal}
  if(running&&!reduce.matches)spin=(spin+dt*.008)%(Math.PI*2);
  paint();
- if(!reduce.matches&&(running||preview||moving||recently))pending()
+ if(!reduce.matches&&(running||floating||moving||recently))pending()
 }
 function pending(){if(!frame&&visible&&!document.hidden)frame=requestAnimationFrame(tick)}
 function size(){
- W=c.clientWidth;H=c.clientHeight;dpr=Math.min(2,devicePixelRatio||1);
- if(W<1||H<1)return;
+ if(covered())return;
+ const w=c.clientWidth,h=c.clientHeight;
+ if(w<1||h<1)return;
+ const scale=Math.min(2,devicePixelRatio||1,Math.sqrt(1800000/(w*h)));
+ if(W===w&&H===h&&dpr===scale)return;
+ W=w;H=h;dpr=scale;
  c.width=Math.round(W*dpr);c.height=Math.round(H*dpr);pending()
 }
 function pick(x,y){
@@ -647,6 +656,7 @@ if('IntersectionObserver' in window)new IntersectionObserver(list=>{
  visible=list[0].isIntersecting;if(visible)pending()
 }).observe(c);
 document.addEventListener('visibilitychange',pending);
+dialog?.addEventListener('close',()=>{size();pending()});
 size();
 return {update,control,hit};
 };

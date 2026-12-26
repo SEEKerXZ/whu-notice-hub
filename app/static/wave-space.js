@@ -54,8 +54,33 @@ function glassPath(paths, key, radius) {
   return shape;
 }
 
+function aperture(sw,sh){
+  // The lens is aimed through the A's own counter, in the typeface's coordinates.
+  const [offset,loops]=letters[1];
+  const [l,r,tip]=loops[1];
+  const half=(r[0]-l[0])*.5, height=l[1]-tip[1];
+  const slope=half/height;
+  const y=tip[1]+height*.72;
+  // The upper corners must clear the slanted edges and the lower corners
+  // must clear the bar, including the rounded bevel on narrow displays.
+  const xBound=sw*.5+26, yBound=sh*.5+26;
+  const across=(xBound+slope*yBound)/(slope*(y-tip[1]));
+  const down=yBound/(l[1]-y);
+  return {x:offset+tip[0]-450,y:y-101,through:Math.max(across,down)*1.15};
+}
+function perspective(p,frame) {
+  // The front travels past the frame before the back. Keeping a real
+  // distance between them exposes the three polished walls on approach.
+  const lock=ease(0,.405,p);
+  const focus=mix(1470,Math.max(2600,frame.through*52),lock);
+  const travel=pow(ease(0,.976,p),1.07);
+  const advance=pow(frame.through,travel);
+  const distance=(focus+34)/advance-34;
+  return {lock,focus,distance};
+}
+
 export function createSpace(canvas) {
-  const ctx = canvas.getContext('2d',{alpha:false});
+  const ctx = canvas.getContext('2d',{alpha:true});
   if (!ctx) throw new Error('No 2D drawing context');
   const rand = noise(10109);
   const stars = Array.from({length:720}, () => {
@@ -65,7 +90,7 @@ export function createSpace(canvas) {
   const dust = Array.from({length:130}, () =>
     [(rand()-.5)*1950,(rand()-.5)*1020,rand(),rand()*TAU]);
   const blades = Array.from({length:110}, () => [TAU*rand(),rand(),rand()]);
-  let compact=false;
+  let compact=false,frame,portal;
   let width,height,scale,sw,sh,top,left,background;
   let mx=0,my=0,age=0,scroll=0,pointing=0,press=0;
   const space = document.createElement('canvas');
@@ -82,13 +107,14 @@ export function createSpace(canvas) {
       small ? Math.sqrt(1200000/Math.max(1,w*h)) : 2);
     const targetWidth=Math.max(1,Math.round(w*dpr));
     const targetHeight=Math.max(1,Math.round(h*dpr));
-    if (width===targetWidth && height===targetHeight && compact===small) return false;
+    if (width && space.width===targetWidth && space.height===targetHeight && compact===small) return false;
     compact=small;
     width=canvas.width=targetWidth;
     height=canvas.height=targetHeight;
     scale = compact ? Math.min(width/1080,height/860) : Math.min(width/1580,height/745);
     sw = width/scale;
     sh = height/scale;
+    frame=aperture(sw,sh);
     left = -sw/2;
     top = -sh*.41;
     transmitted.width=transmitted.height=1;
@@ -139,22 +165,23 @@ export function createSpace(canvas) {
   function universe(t,cx,cy) {
     const ramp=ease(.25,2.92,t);
     const stop=ease(2.82,4.85,t);
-    const speed=(.04+.96*ramp)*(1-stop);
-    const travel=.115*t+.86*ramp+.37*stop+.013*age+scroll*.55;
+    const speed=Math.max((.04+.96*ramp)*(1-stop),.89*pulse(scroll,.49,.22));
+    const streak=speed**1.8;
+    const travel=.115*t+.86*ramp+.37*stop+.013*age+scroll*1.29;
     const angle=.19*ramp-.22*stop+mx*.045;
     ctx.save();
     ctx.translate(cx,cy);
     ctx.rotate(angle);
     ctx.lineCap='round';
     for (const [u,v,phase,bright,layer] of stars) {
-      const z=(phase+8-travel)%1;
+      const z=phase-travel-Math.floor(phase-travel);
       const depth=.115+z;
       const m=.64/depth;
       const x=u*m+mx*layer*38,y=v*m+my*layer*27;
       if (abs(x)>sw*.78 || abs(y)>sh*.84) continue;
       const a=(.04+bright**3*.72)*ease(1,.72,z)*ease(0,.18,z)*
         (1-stop*.51)*(.78+.22*sin(t*1.45+u+age*1.9));
-      const len=.001+(speed**1.8)*(.09+layer*.23)*(1-z);
+      const len=.001+streak*(.09+layer*.23)*(1-z);
       ctx.strokeStyle=layer<.32?'#f5fcff':layer<.73?'#90d4ff':'#578bff';
       ctx.globalAlpha=a;
       ctx.lineWidth=.45+bright*1.38;
@@ -188,6 +215,8 @@ export function createSpace(canvas) {
   }
   // Light converges inside a twisting sleeve of ruled blue glass. Each
   // filament is sampled along its depth and mapped into perspective.
+  const tunnelX=new Float64Array(63), tunnelY=new Float64Array(63);
+  const theta0=new Float64Array(63), radius0=new Float64Array(63);
   function tunnel(t,cx,cy) {
     const fade=1-ease(3.35,5.16,t);
     if (fade<.001) return;
@@ -200,8 +229,19 @@ export function createSpace(canvas) {
       [0,'#ffffff00'],[.06,'#cefcffaf'],[.18,'#91f6ffed'],[.29,'#1eb4ff'],
       [.46,'#2b65ffb5'],[.72,'#607bff66'],[1,'#7cbaef00']]);
     ctx.strokeStyle=depthInk;
+    // Every filament shares the same displacement at each depth.
+    for (let j=0;j<=62;j++) {
+      const z=j/62;
+      tunnelX[j]=135*z*(1-z)*sin(t*.95+4*z);
+      tunnelY[j]=148*z*(1-z)*cos(t*.8+5*z);
+    }
     for (let group=0;group<5;group++) {
       const base=group*TAU/5+roll;
+      for (let j=0;j<=62;j++) {
+        const z=j/62;
+        theta0[j]=base+.98*z+.42*sin(z*5+base+t*.39);
+        radius0[j]=131+24*sin(4*z+group*1.5+t);
+      }
       for (let line=0;line<23;line+=compact?2:1) {
         const s=line/22;
         ctx.lineWidth=line===0 ? 2.05 : .5+1.25*s;
@@ -210,10 +250,10 @@ export function createSpace(canvas) {
         for (let j=0;j<=62;j++) {
           const z=j/62;
           const f=.11+2.7*z;
-          const theta=base+.98*z+.42*sin(z*5+base+t*.39)+s*(.47+.35*z);
-          const r=(131+24*sin(4*z+group*1.5+t)+56*s*s)/f;
-          const u=cos(theta)*r*(1.11+s*.15)+135*z*(1-z)*sin(t*.95+4*z);
-          const v=sin(theta)*r*.86+148*z*(1-z)*cos(t*.8+5*z);
+          const theta=theta0[j]+s*(.47+.35*z);
+          const r=(radius0[j]+56*s*s)/f;
+          const u=cos(theta)*r*(1.11+s*.15)+tunnelX[j];
+          const v=sin(theta)*r*.86+tunnelY[j];
           if (j===0) ctx.moveTo(u,v); else ctx.lineTo(u,v);
         }
         ctx.stroke();
@@ -278,19 +318,24 @@ export function createSpace(canvas) {
     const pull=ease(2.63,5.65,t);
     const idle=ease(5.65,8,t);
     const travel=1-pull;
-    const zoom=(1.04+(compact ? .44 : 1.36)*travel*travel-.04*idle)*(1-.32*scroll+.034*press);
-    const yaw=-(compact ? .56 : .82)*travel+mx*.16+.014*sin(age*.61);
-    const pitch=.315*travel+.032*(1-idle)-my*.105;
-    const roll=-.135*travel+mx*.018;
+    const {lock,focus:focal,distance}=perspective(scroll,frame);
+    const magnify=(1.04+(compact ? .44 : 1.36)*travel*travel-.04*idle)*(1+.034*press);
+    const zoom=magnify*focal/distance;
+    const rear=magnify*focal/(distance+34);
+    const yaw=(-(compact ? .56 : .82)*travel+mx*.16+.014*sin(age*.61))*(1-lock);
+    const pitch=(.315*travel+.032*(1-idle)-my*.105)*(1-lock);
+    const roll=(-.135*travel+mx*.018)*(1-lock);
     const lightX=mix(mix(-800,1030,ease(3.85,7.25,t)),mx*623,pointing*.98);
-    const focal=1470;
     const centerX=travel*(compact?39:81)+mx*39;
-    const centerY=travel*51+my*23-scroll*sh*.29;
+    const centerY=travel*51+my*23+sh*.09*lock;
+    const cy=cos(yaw), sy=sin(yaw), cp=cos(pitch), sp=sin(pitch), cr=cos(roll), sr=sin(roll);
     function point(x,y,z) {
-      const a=x*cos(yaw)+z*sin(yaw), b=z*cos(yaw)-x*sin(yaw);
-      const c=y*cos(pitch)-b*sin(pitch), depth=b*cos(pitch)+y*sin(pitch);
-      const k=zoom*focal/(focal+depth);
-      return [centerX+(a*cos(roll)-c*sin(roll))*k,centerY+(a*sin(roll)+c*cos(roll))*k,depth];
+      x-=frame.x*lock;
+      y-=frame.y*lock;
+      const a=x*cy+z*sy, b=z*cy-x*sy;
+      const c=y*cp-b*sp, depth=b*cp+y*sp;
+      const k=magnify*focal/Math.max(1,distance+depth);
+      return [centerX+(a*cr-c*sr)*k,centerY+(a*sr+c*cr)*k,depth];
     }
     const to2=p=>[p[0],p[1]];
     const groups = letters.map(([x0,paths],idx)=>{
@@ -299,9 +344,10 @@ export function createSpace(canvas) {
       const get=(x,y,z)=>point(x0+x-450+shift,y-101+(idx%2?.7:-.7)*dissolve*66,z+idx*dissolve*65);
       return paths.map(path=>({
         f:path.map(([x,y])=>get(x,y,0)),
-        b:path.map(([x,y])=>get(x,y+3.5,34)),
+        b:path.map(([x,y])=>get(x,y+3.5*(1-lock),34)),
       }));
     });
+    portal={counter:groups[1][1],front:zoom,rear};
     // The horizon lights sit behind the type so it bends the entire beam.
     const held=ease(4.53,5.79,t);
     flare(centerX-449*zoom,centerY+3,.71,held*.73);
@@ -328,13 +374,13 @@ export function createSpace(canvas) {
     ctx.lineCap='round';
     groups.sort((a,b)=>b[0].f[0][2]-a[0].f[0][2]);
     for (const paths of groups) {
-      const front=glassPath(paths,'f',7*zoom);
-      const back=glassPath(paths,'b',6*zoom);
       const xs=paths[0].f.map(p=>p[0]), ys=paths[0].f.map(p=>p[1]);
       const x0=Math.min(...xs), x1=Math.max(...xs), y0=Math.min(...ys), y1=Math.max(...ys);
       const xc=(x0+x1)*.5, yc=(y0+y1)*.5, w=x1-x0, h=y1-y0;
       if (x1<left-120 || x0>left+sw+120 || y1<top-120 || y0>top+sh+120) continue;
-      const u=Math.max(.68,Math.min(3.4,h/202));
+      const front=glassPath(paths,'f',7*zoom);
+      const back=glassPath(paths,'b',6*rear);
+      const u=Math.max(.68,Math.min(8.5,Math.pow(h/202,.82)));
       // Lower interface. Alternating dark, blue and prismatic lines are
       // visible through the face and around the exposed edges at an angle.
       ctx.globalAlpha=visible;
@@ -496,13 +542,87 @@ export function createSpace(canvas) {
     flare(lightX,centerY-100*zoom,.67,pulse(t,5.65,.74)*.65+pointing*.22);
   }
 
+  function passThrough() {
+    if (!portal || scroll<=.16) return;
+    const {counter,front,rear}=portal;
+    const outer=glassPath([counter],'f',7*front);
+    const inner=glassPath([counter],'b',6*rear);
+    const opening=ease(.175,.495,scroll);
+    const energy=ease(.20,.51,scroll)*(1-ease(.82,.972,scroll));
+    const c=counter.b;
+    const u=Math.min(12,Math.max(1,rear*.64));
+    ctx.save();
+    ctx.globalCompositeOperation='source-over';
+    ctx.clip(outer);
+    if(energy>.001){
+      // Light grazing the two glass interfaces. A soft specular band moves
+      // along each of the three internal facets as they pass the camera.
+      const tint=stops(ctx.createLinearGradient(c[0][0],c[2][1],c[1][0],c[0][1]),[
+        [0,'#b4f7ff'],[.21,'#498cff'],[.4,'#c1edff'],[.59,'#fcffff'],
+        [.73,'#b7cbff'],[.86,'#807cff'],[1,'#66dcff']]);
+      ctx.strokeStyle=tint;
+      ctx.lineJoin='round';
+      for(const [thickness,alpha] of [[10,.08],[4,.19],[1.3,.65],[.36,.95]]) {
+        ctx.lineWidth=thickness*u;
+        ctx.globalAlpha=energy*alpha;
+        ctx.stroke(inner);
+      }
+      ctx.globalCompositeOperation='lighter';
+      for(let i=0;i<3;i++){
+        const a=c[i], b=c[(i+1)%3];
+        const k=limit((scroll-.28-i*.07)*1.89);
+        const x=mix(a[0],b[0],k),y=mix(a[1],b[1],k);
+        const angle=Math.atan2(b[1]-a[1],b[0]-a[0]);
+        glow(x,y,u*51,u*7,'77,180,255',energy*.55,angle);
+        glow(x,y,u*26,u*.68,'187,244,255',energy*.96,angle);
+      }
+    }
+    // Clear only the intersection of both projections. The live HTML page
+    // is directly behind this canvas, with no screenshot or duplicate text.
+    ctx.clip(inner);
+    ctx.globalCompositeOperation='destination-out';
+    ctx.globalAlpha=opening;
+    ctx.fillStyle='#000';
+    ctx.fillRect(left-2,top-2,sw+4,sh+4);
+    ctx.restore();
+  }
+
+  function resolution(scene) {
+    // Keep one full-quality sky. On slower high-DPI displays render moving
+    // glass at a lower resolution, then finish at the native backing size.
+    const pixels=space.width*space.height;
+    const reduce=scene.lightweight && (scene.arrival<1 || scene.progress>0) && pixels>1350000;
+    const ratio=reduce ? Math.sqrt(1050000/pixels) : 1;
+    const w=Math.round(space.width*ratio), h=Math.round(space.height*ratio);
+    if (width===w && height===h) return;
+    width=canvas.width=w;
+    height=canvas.height=h;
+    scale=width/sw;
+  }
+  function release() {
+    if (!width) return;
+    width=height=0;
+    frame=portal=background=null;
+    for (const layer of [canvas,space,transmitted]) layer.width=layer.height=1;
+  }
   function render(scene) {
-    mx=scene.x;
-    my=scene.y;
+    if (!width) resize();
+    // After the rear bevel clears all four corners there is no foreground
+    // left. Avoid rasterising enormous off-screen glass paths at the end.
+    if(scene.progress>=.955){
+      ctx.setTransform(1,0,0,1,0,0);
+      ctx.clearRect(0,0,width,height);
+      return;
+    }
+    resolution(scene);
+    const free=1-ease(0,.36,scene.progress);
+    portal=null;
+    mx=scene.x*free;
+    my=scene.y*free;
     age=scene.age;
     scroll=scene.progress;
-    pointing=scene.hover;
-    press=scene.press;
+    pointing=scene.hover*free;
+    press=scene.press*free;
     // The entrance spring settles once. There is no timeline for scrolling.
     const t=.45+7.55*scene.arrival;
     const focus=ease(2.4,4.8,t);
@@ -510,11 +630,11 @@ export function createSpace(canvas) {
     const flight=ease(.2,2.9,t);
     const flash=.78*pulse(t,3.02,.5);
     const cx=((.4+sin(t*1.33))*120-88)*(1-focus)+mx*52;
-    const cy=-42*cos(t*1.6)*(1-focus)+my*27-scroll*sh*.29;
+    const cy=-42*cos(t*1.6)*(1-focus)+my*27+sh*.09*ease(0,.405,scroll);
     ctx.setTransform(1,0,0,1,0,0);
     ctx.globalCompositeOperation='source-over';
     ctx.globalAlpha=1;
-    ctx.drawImage(space,0,0);
+    ctx.drawImage(space,0,0,width,height);
     ctx.setTransform(scale,0,0,scale,width*.5,height*.41);
     ctx.globalCompositeOperation='lighter';
     glow(cx,cy,800,245,'0,45,170',.34+.11*sin(.65*t));
@@ -526,7 +646,7 @@ export function createSpace(canvas) {
     tunnel(t,cx,cy);
     ctx.save();
     ctx.translate(cx*.18,cy*.91);
-    swell(t,.09+.91*focus);
+    swell(t,(.09+.91*focus)*(1-.78*ease(.15,.62,scroll)));
     ctx.restore();
     const sx=scene.lightX*sw/2,sy=(scene.lightY*.5+.09)*sh;
     glow(sx,sy,495,365,scene.tone,.32*pointing);
@@ -554,7 +674,7 @@ export function createSpace(canvas) {
       const r=12+(1-(1-wave.p)**2)*sw*.51;
       ctx.save();
       ctx.translate(x,y);
-      ctx.globalAlpha=(1-wave.p)**2;
+      ctx.globalAlpha=(1-wave.p)**2*free;
       const tint=stops(ctx.createRadialGradient(0,0,0,0,0,r),[
         [0,'#4ae9ff00'],[.74,'#61b6ff08'],[.96,'#b2dcff38'],[.992,'#92edff7c'],[1,'#c9eeff00']]);
       ctx.fillStyle=tint;
@@ -563,6 +683,7 @@ export function createSpace(canvas) {
     }
     ctx.globalAlpha=1;
     ctx.globalCompositeOperation='source-over';
+    passThrough();
   }
-  return {resize,render};
+  return {resize,render,release};
 }

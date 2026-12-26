@@ -1,5 +1,4 @@
-/* Native, continuous page motion. The horizon is the background of the first
-   viewport. Scrolling moves the text, lights, white surface and actual links. */
+/* The opening is a glass foreground. Its A reveals the live page behind it. */
 /* The default layout is the original search-first portal. */
 .wave-journey {display:none}
 .home-content:focus {outline:none}
@@ -10,7 +9,7 @@ html.home-opening .wave-journey {display:block;position:relative;height:max(425p
   position:relative;color:white;overflow:hidden;isolation:isolate;height:100%;
   background:radial-gradient(ellipse at 50% 42%,#0b529b,#061c41 42%,#020817 83%);
 }
-.wave-horizon,.wave-fallback,.daybreak {position:absolute;width:100%;height:100%;inset:0;pointer-events:none}
+.wave-horizon,.wave-fallback {position:absolute;width:100%;height:100%;inset:0;pointer-events:none}
 .wave-fallback {
   display:flex;align-items:center;justify-content:center;
   padding-bottom:15svh;letter-spacing:-.048em;line-height:1;font:1000 min(18.8vw,23vh)/1 Arial,sans-serif;
@@ -46,16 +45,20 @@ html.home-opening .wave-journey {display:block;position:relative;height:max(425p
 }
 .dive:hover {color:var(--sky)}
 .wave-space a:focus-visible,.over-space .masthead :focus-visible {outline-color:#a2e5ff}
-.daybreak,.wave-rise {display:none}
-html.tour-on .wave-rise {
-  display:block;position:absolute;left:50%;top:var(--emblem-y,90%);
-  height:clamp(52px,9vh,116px);transform:translate(-50%,-50%);opacity:var(--emblem-alpha,0)
+/* The entire wordmark can be activated with a click, tap or Enter. */
+.wave-gate {display:none}
+html.tour-on .wave-gate {
+  position:absolute;display:block;z-index:1;left:50%;top:41%;
+  width:min(59%,124svh);height:min(14vw,29svh);
+  transform:translate(-50%,-50%);border-radius:8px;
+  visibility:var(--gate-state,hidden);cursor:pointer;
 }
-.wave-rise path {stroke-dasharray:1}
-.wave-rise path:first-child {stroke-dashoffset:var(--line-start,1)}
-.wave-rise path:nth-child(2) {stroke-dashoffset:var(--line-middle,1)}
-.wave-rise path:last-child {stroke-dashoffset:var(--line-end,1)}
-html.tour-on .masthead {transition:box-shadow .18s}
+html.tour-on .wave-gate:focus-visible {outline-offset:6px}
+html.tour-on .masthead {
+  opacity:var(--gate-nav,1);transition:box-shadow .18s,background-color .26s,border-color .26s
+}
+html.tour-on .masthead[data-through] {pointer-events:none}
+html.tour-on .masthead:focus-within,html.tour-on .masthead:has(details[open]) {opacity:1;pointer-events:auto}
 html.tour-on:not(.over-space) .masthead {background-color:#ffffffdf}
 html.tour-on .masthead :is(.brand,.desktop-nav>a,.desktop-nav summary,.header-tools>.icon-btn) {transition:background-color .2s}
 /* The masthead is still a normal, keyboard-accessible navigation landmark. */
@@ -73,34 +76,28 @@ html.over-space .masthead .desktop-nav .glass-slider {
 html.over-space .masthead .glass-slider::after {opacity:.28}
 html.over-space .masthead .header-tools>.icon-btn:hover {background:#ffffff20}
 html.over-space .masthead .mobile-nav summary {background:#fffb}
-html.tour-on .wave-journey {height:179svh;min-height:760px}
-html.tour-on .wave-space {position:sticky;top:0;height:100svh;min-height:425px}
-html.tour-on .daybreak {
-  z-index:4;display:block;background:#fff;
-  clip-path:circle(var(--radius,0px) at var(--center,50%) 112%);
+/* The normal document occupies the same space before and after the flight.
+   A fixed foreground prevents a large trackpad impulse from lifting the logo. */
+html.tour-on .wave-journey {
+  height:max(295px,79svh);min-height:0;z-index:4;pointer-events:none;overflow-anchor:none;
 }
-html.tour-on .wave-space::after {
-  content:"";position:absolute;inset:0;z-index:3;pointer-events:none;
-  background:radial-gradient(circle at var(--center,50%) 112%,#fff max(0px,calc(var(--radius,0px) - 1px)),
-    #def5ff var(--radius,0px),#89c9ff73 calc(var(--radius,0px) + 14px),
-    #428eff28 calc(var(--radius,0px) + 40px),transparent calc(var(--radius,0px) + 92px));
-  opacity:var(--edge-alpha,0);
+html.tour-on .wave-space {
+  position:fixed;inset:0;height:100%;height:100dvh;min-height:0;
+  background:transparent;pointer-events:auto;
 }
-/* At the end of the transition the first search row sits exactly at
-   the original home page position. Keep the underlying links focusable. */
+html.tour-on .wave-space[data-covered] {pointer-events:none}
+html.tour-on .wave-space[data-passed] {visibility:hidden;pointer-events:none}
 html.tour-on .home-content {
-  position:relative;
-  margin-top:calc(-1 * max(100svh,425px));
+  position:relative;z-index:0;
   padding-top:var(--top);
   scroll-margin-top:calc(-1 * (var(--top) + 24px));
   opacity:var(--copy-alpha,0);
-  transform:translate3d(0,var(--copy-offset,0px),0);
+  transform-origin:50% var(--eye-line,50svh);
+  transform:translate3d(0,var(--pin,0px),0) scale(var(--page-scale,1));
 }
-html.tour-on .home-content[data-covered] {pointer-events:none}
-html.tour-on .home-content[data-covered] .wave-art {display:none}
-html.tour-on .wave-journey {overflow-anchor:none}
+html.tour-on .home-content[data-covered] {pointer-events:none;user-select:none}
 html.tour-on .home-content[data-settled] {transform:none;opacity:1}
-html.tour-on .home-content .shortcuts {translate:0 var(--dock-offset,0)}
+html.tour-on .tour[data-flying] .home-content {will-change:transform,opacity}
 html.tour-on .shortcut[data-chosen] {
   color:var(--accent);
   background:linear-gradient(165deg,#fff9,color-mix(in srgb,var(--accent) 10%,white));
@@ -111,10 +108,10 @@ html.tour-on .shortcut[data-chosen] svg {transform:translateY(-2px)}
 html.tour-on #explore .welcome-copy,html.tour-on #explore .shortcut {animation:none}
 html.tour-on .home-content .shortcut {scroll-margin-top:clamp(56px,25svh,260px)}
 html.tour-on .home-content #searchInput {scroll-margin-top:100px}
-html.tour-on .space-links {opacity:var(--links-alpha,0);transform:translate3d(0,var(--links-y,10px),0)}
+html.tour-on .space-links {opacity:var(--links-alpha,0);transform:translate3d(0,var(--links-y,10px),0) scale(var(--links-scale,1))}
 html.tour-on .dive {opacity:var(--dive-alpha,0)}
 html.tour-on .dive svg {animation:downstream 2.3s ease-in-out infinite}
-html.tour-on .wave-space[data-covered] .dive,html.tour-on .wave-space[data-covered] .space-links {visibility:hidden}
+html.tour-on .wave-space[data-covered] :is(.dive,.space-links,.wave-gate) {visibility:hidden;pointer-events:none}
 @keyframes downstream {0%,100%{transform:translateY(-2px)}50%{transform:translateY(5px)}}
 @media (max-height:560px) {
   .space-links nav {margin-top:11px}
@@ -134,9 +131,9 @@ html.tour-on .space-links:focus-within, html.tour-on .dive:focus-visible {opacit
 html.tour-on .space-links:not(:focus-within) {pointer-events:var(--links-hit,none)}
 html.tour-on .dive {pointer-events:var(--dive-hit,none)}
 @media screen and (max-width:800px),screen and (max-width:1024px) and (pointer:coarse),screen and (max-width:1024px) and (max-height:560px) {
-  html.home-opening .wave-journey,html.tour-on .wave-space {min-height:320px;height:100svh}
-  html.tour-on .wave-journey {height:173svh;min-height:555px}
-  html.tour-on .home-content {margin-top:calc(-1 * max(100svh,320px))}
+  html.home-opening .wave-journey {min-height:320px;height:100svh}
+  html.tour-on .wave-journey {height:max(235px,73svh);min-height:0}
+  html.tour-on .wave-gate {width:min(86%,107svh);height:min(20vw,25svh)}
   .wave-fallback {font-size:min(27vw,26svh);padding-bottom:18svh}
   .space-links {
     top:calc(41% + min(9.4vw,11.75svh) + clamp(18px,4.6svh,40px));
@@ -147,7 +144,6 @@ html.tour-on .dive {pointer-events:var(--dive-hit,none)}
   .space-links a {font-size:clamp(.8125rem,3.55vw,1rem);min-height:46px;letter-spacing:.01em;color:#deebff;touch-action:manipulation}
   .space-links a:active {color:var(--halo);text-shadow:0 0 16px currentColor}
   .dive {bottom:max(4svh,calc(env(safe-area-inset-bottom) + 10px));min-height:44px;gap:6px;touch-action:manipulation}
-  html.tour-on .wave-rise {height:clamp(38px,6.5svh,64px)}
   html.over-space .masthead .mobile-nav summary {color:#eaf4ff;background:#ffffff10}
   html.over-space .masthead .mobile-nav nav {color:var(--ink);background:#fffffff7}
   html.home-opening .masthead .mobile-nav nav {max-height:calc(100svh - var(--top) - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 16px);overflow-y:auto;overscroll-behavior:contain}
@@ -199,10 +195,8 @@ html.tour-on .dive {pointer-events:var(--dive-hit,none)}
   .page-home .mobile-nav {display:block}
 }
 
-/* The mobile waveform occupies normal flow. Keep its space when it is
-   covered so a chapter tap always measures both rows of shortcuts. */
+/* Preserve normal flow of the wave graphic while the page is visible through A. */
 @media (max-width:800px) {
-  html.tour-on .home-content[data-covered] img.wave-art:not([hidden]) {display:block;visibility:hidden}
   .page-home .shortcuts {gap:8px 0}
 }
 @media (max-width:560px) and (min-height:510px) and (max-height:610px) {

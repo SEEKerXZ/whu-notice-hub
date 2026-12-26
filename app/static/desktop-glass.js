@@ -322,10 +322,30 @@ function glassWave(image, on, dispose) {
     rim();
   }
 
-  let frame = 0, prev = 0, visible = true, disposed = false;
+  // The scaled portal may intersect the viewport behind the full-screen
+  // opening. Intersection alone cannot tell whether the lens is visible.
+  const copy = stage.closest('.home-content');
+  const hidden = () => copy && (copy.hasAttribute('data-covered') ||
+    (document.documentElement.classList.contains('home-opening') && !copy.hasAttribute('data-settled')));
+  let frame = 0, prev = 0, until = 0, pointer, visible = false, disposed = false;
   function tick(now) {
+    frame = 0;
+    if (disposed || !visible || document.hidden || hidden()) return;
+    if (pointer) {
+      const e = pointer;
+      pointer = null;
+      const box = canvas.getBoundingClientRect();
+      const u = (e.clientX-box.left)*640/box.width, v = (e.clientY-box.top)*320/box.height;
+      over = u > 12 && u < 638 && v > 0 && v < 320 && !e.target.closest('.welcome-copy');
+      if (over) {
+        tx = clamp(u,100,540);
+        ty = clamp(v,97,223);
+      }
+    }
+    const active = Math.abs(vx)+Math.abs(vy) > 38 ||
+      (over && Math.abs(x-tx)+Math.abs(y-ty) > .2) || Math.abs(pressure-Number(held)) > .01;
+    if (!active && now >= until) return;
     frame = requestAnimationFrame(tick);
-    const active = over || Math.abs(vx)+Math.abs(vy) > 38;
     if (now-prev < (active ? 14 : 39)) return;
     const dt = Math.min((now-prev)*.001,.05);
     prev = now;
@@ -349,12 +369,14 @@ function glassWave(image, on, dispose) {
   function stop() {
     cancelAnimationFrame(frame);
     frame = 0;
-    held = false;
+    pointer = null;
+    held = over = false;
   }
   function run() {
-    if (disposed || !visible || document.hidden) stop();
-    else if (!frame) {
-      prev = performance.now();
+    if (disposed || !visible || document.hidden || hidden()) { stop(); return; }
+    until = performance.now() + 2200;
+    if (!frame) {
+      prev = performance.now() - 17;
       frame = requestAnimationFrame(tick);
     }
   }
@@ -363,19 +385,15 @@ function glassWave(image, on, dispose) {
   image.hidden = true;
   on(stage,'pointermove', e => {
     if (e.pointerType === 'touch') return;
-    const box = canvas.getBoundingClientRect();
-    const u = (e.clientX-box.left)*640/box.width, v = (e.clientY-box.top)*320/box.height;
-    over = u > 12 && u < 638 && v > 0 && v < 320 && !e.target.closest('.welcome-copy');
-    if (over) {
-      tx = clamp(u,100,540);
-      ty = clamp(v,97,223);
-    }
+    pointer = e;
+    run();
   }, {passive:true});
-  on(stage,'pointerleave', () => {over = held = false;});
-  on(stage,'pointerdown', e => {held = over && e.button === 0;});
-  on(window,'pointerup', () => {held = false;});
-  on(window,'pointercancel', () => {over = held = false;});
-  on(window,'blur', () => {over = held = false;});
+  const leave = () => {pointer = null; over = held = false; run();};
+  on(stage,'pointerleave',leave);
+  on(stage,'pointerdown', e => {held = over && e.button === 0; run();});
+  on(window,'pointerup', () => {if (held) {held = false; run();}});
+  on(window,'pointercancel',leave);
+  on(window,'blur',leave);
   on(document,'visibilitychange',run);
   on(window,'pagehide',stop);
   on(window,'pageshow',run);
@@ -384,7 +402,13 @@ function glassWave(image, on, dispose) {
     run();
   });
   observer.observe(canvas);
+  const cover = new MutationObserver(run);
+  if (copy) {
+    cover.observe(copy,{attributes:true,attributeFilter:['data-covered','data-settled']});
+    cover.observe(document.documentElement,{attributes:true,attributeFilter:['class']});
+  }
   dispose(() => {
+    cover.disconnect();
     disposed = true;
     stop();
     observer.disconnect();

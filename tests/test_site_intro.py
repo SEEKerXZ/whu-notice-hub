@@ -81,3 +81,21 @@ def test_responsive_opening_and_return_controls(client):
     assert "safe-area-inset-bottom" in css and "max-width:560px" in css
     assert 'aria-label="网站菜单"' in html
     assert '<video' not in html and '<audio' not in html
+
+
+def test_wave_opens_through_the_extruded_a(client):
+    html = client.get("/").text
+    assert 'class="wave-gate" href="#explore"' in html
+    assert 'class="daybreak"' not in html and 'class="wave-rise"' not in html
+    assert html.count('id="explore"') == 1
+    controls = client.get(re.search(r"/static/intro\.js\?v=[\w.-]+", html)[0]).text
+    css = client.get(re.search(r"/static/intro\.css\?v=[\w.-]+", html)[0]).text
+    fx = client.get(re.search(r"/static/wave-space\.js\?v=[\w.-]+", controls)[0]).text
+    assert "clip-path:circle" not in css
+    assert "data-passed" in css and "data-passed" in controls
+    assert "page-scale" in css and "page-scale" in controls
+    assert "settleScroll()" in controls and "returnResistance()" in controls
+    assert "passThrough()" in fx and "destination-out" in fx
+    assert "counter:groups[1][1]" in fx
+    assert "ctx.clip(outer)" in fx and "ctx.clip(inner)" in fx
+    assert "getImageData(" not in fx and "toDataURL(" not in fx

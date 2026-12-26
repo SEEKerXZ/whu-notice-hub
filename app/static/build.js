@@ -109,7 +109,11 @@ function render(keepBatch=false){
   $('#pcBase').textContent=cost(build.board.price);
   for(const b of root.querySelectorAll('#pcSlots [data-slot]')){
     const k=b.dataset.slot;
-    b.innerHTML=art(k,build[k]?.tier||0,build[k]?.tint)+slotNames[k];
+    const icon=String(build[k]?.id||'empty');
+    if(b.dataset.icon!==icon){
+      b.innerHTML=art(k,build[k]?.tier||0,build[k]?.tint)+slotNames[k];
+      b.dataset.icon=icon;
+    }
     b.dataset.filled=String(!!build[k]);
     b.setAttribute('aria-pressed',String(k===key));
     b.setAttribute('aria-label',labels[k]+'，'+(build[k]?.short||'待装'));
@@ -190,18 +194,31 @@ function library(initial){
     <div class="pc-filterline"><label><input type="checkbox" id="pcFit"> 只看匹配</label><span id="pcFound" role="status"></span></div>
     <div id="pcShelf"></div>`);
   const search=$('#pcSearch'),brand=$('#pcBrand'),sort=$('#pcSort'),fit=$('#pcFit'),shelf=$('#pcShelf');
+  // Cards are valid for the lifetime of this dialog. Filtering moves
+  // existing nodes and only parses markup for models not seen yet.
+  const cards=new Map(), batch=document.createElement('template');
+  let inputFrame=0;
   function refresh(){
+    cancelAnimationFrame(inputFrame);
+    inputFrame=0;
+    if(!shelf.isConnected)return;
     const set=category?parts[category]:E.all;
     const words=search.value.toLowerCase().trim().split(/\s+/).map(s=>s.replace(/[-_]/g,''));
     const ps=set.filter(p=>(!brand.value||p.brand===brand.value)&&(!fit.checked||E.fits(p,build))&&words.every(word=>p.search.includes(word)));
     const sorter={low:(a,b)=>a.price-b.price,high:(a,b)=>b.price-a.price,date:(a,b)=>b.when.localeCompare(a.when),bench:(a,b)=>(b.median||0)-(a.median||0)}[sort.value];
     if(sorter)ps.sort(sorter);
     $('#pcFound').textContent=ps.length+' 款 · 人民币历史参考价';
-    shelf.innerHTML=ps.map(p=>`<button data-choose="${p.id}" aria-pressed="${picked===p}" class="pc-card">
+    const fresh=ps.filter(p=>!cards.has(String(p.id)));
+    if(fresh.length){
+      batch.innerHTML=fresh.map(p=>`<button data-choose="${p.id}" aria-pressed="${picked===p}" class="pc-card">
       <span class="pc-brand"><i style="background:${p.tint}"></i>${p.brand} · ${labels[p.key]}${build[p.key]===p?' · 已装':''}</span><strong>${cost(p.price)}</strong>
       <b>${p.name}</b><small>${p.spec}</small>
       <small>${p.date}${p.median?' · Blender '+(p.fixed?'4.5.0':'跨版本')+' '+p.median+(p.n<10?'（样本少）':''):''}</small>
-      ${!E.fits(p,build)?`<em>${mismatch(p)}</em>`:''}</button>`).join('')||'<p>没有匹配的型号。试试切换到「全部」或减少筛选条件。</p>';
+      ${!E.fits(p,build)?`<em>${mismatch(p)}</em>`:''}</button>`).join('');
+      for(const el of batch.content.children)cards.set(el.dataset.choose,el);
+    }
+    if(ps.length)shelf.replaceChildren(...ps.map(p=>cards.get(String(p.id))));
+    else shelf.innerHTML='<p>没有匹配的型号。试试切换到「全部」或减少筛选条件。</p>';
     shelf.scrollTop=0;
   }
   function filter(k){
@@ -214,7 +231,10 @@ function library(initial){
     refresh();
   }
   $('#pcCategories').onclick=e=>{const b=e.target.closest('[data-filter]');if(b)filter(b.dataset.filter)};
-  search.oninput=brand.onchange=sort.onchange=fit.onchange=refresh;
+  search.oninput=()=>{
+    if(!inputFrame)inputFrame=requestAnimationFrame(refresh);
+  };
+  brand.onchange=sort.onchange=fit.onchange=refresh;
   filter(category);
   if(matchMedia('(pointer:fine)').matches)search.focus({preventScroll:true});
 }

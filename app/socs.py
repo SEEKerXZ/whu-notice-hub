@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-import yaml
+from .snapshots import read_yaml
 
 ROOT = Path(__file__).resolve().parent.parent
 SOCS_FILE = ROOT / "config" / "socs.yaml"
@@ -76,7 +76,7 @@ def _normalize(items: list) -> list[dict]:
 def load() -> dict:
     if not SOCS_FILE.exists():
         return {"updated": "", "source": {}, "versions": {}, "items": []}
-    data = yaml.safe_load(SOCS_FILE.read_text(encoding="utf-8")) or {}
+    data = read_yaml(SOCS_FILE)
     return {
         "updated": str(data.get("updated") or ""),
         "source": data.get("source") or {},
@@ -147,7 +147,7 @@ def _curve_rows(items: list) -> list[dict]:
 def load_curves() -> dict:
     if not CURVES_FILE.exists():
         return {"updated": "", "source": {}, "versions": {}, "boards": []}
-    data = yaml.safe_load(CURVES_FILE.read_text(encoding="utf-8")) or {}
+    data = read_yaml(CURVES_FILE)
     boards = []
     for key in ("spec26", "gb6", "snl"):
         raw = (data.get("metrics") or {}).get(key) or {}
@@ -201,7 +201,9 @@ def _canonical_name(name: str) -> str:
     return NAME_ALIASES.get(name, name)
 
 
-def count_all() -> int:
+def count_all(boards: list[dict] | None = None) -> int:
+    if boards is not None:
+        return len({_canonical_name(row["name"]) for board in boards for row in board["rows"]})
     names = {_canonical_name(item["name"]) for item in load()["items"]}
     for board in load_curves()["boards"]:
         names.update(_canonical_name(row["name"]) for row in board["rows"])

@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-import yaml
+from .snapshots import read_yaml
 
 ROOT = Path(__file__).resolve().parent.parent
 PORTAL_FILE = ROOT / "config" / "portal.yaml"
@@ -12,7 +12,7 @@ PORTAL_FILE = ROOT / "config" / "portal.yaml"
 def load() -> dict:
     if not PORTAL_FILE.exists():
         return {"videos": [], "projects": [], "tools": []}
-    data = yaml.safe_load(PORTAL_FILE.read_text(encoding="utf-8")) or {}
+    data = read_yaml(PORTAL_FILE)
     return {
         "videos": data.get("videos") or [],
         "projects": data.get("projects") or [],

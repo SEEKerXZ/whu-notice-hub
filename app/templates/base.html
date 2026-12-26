@@ -5,6 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#ffffff">
   <meta name="color-scheme" content="light">
+  <!-- The browser decides whether to transition before optional glass CSS arrives. -->
+  <style media="screen and (min-width: 801px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)">
+    @view-transition {navigation:auto}
+  </style>
   <link rel="icon" href="/static/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="/static/favicon-32x32.png">
   <link rel="icon" type="image/png" sizes="192x192" href="/static/favicon-192x192.png">
@@ -15,16 +19,24 @@
   <script defer src="/static/wave.js?v=20261226"></script>
   {% block styles %}{% endblock %}
   <style>.desktop-intro {display:none!important}</style>
-  <link id="desktopGlass" rel="stylesheet" href="/static/desktop-glass.css?v=2" media="screen and (min-width: 801px) and (hover: hover) and (pointer: fine)">
+  <link id="desktopGlass" rel="stylesheet" data-href="/static/desktop-glass.css?v=2" blocking="render" media="screen and (min-width: 801px) and (hover: hover) and (pointer: fine)">
+  <noscript><link rel="stylesheet" href="/static/desktop-glass.css?v=2" media="screen and (min-width: 801px) and (hover: hover) and (pointer: fine)"></noscript>
   <script>
     (() => {
-      const media = matchMedia(document.getElementById('desktopGlass').media);
+      const glass = document.getElementById('desktopGlass');
+      const media = matchMedia(glass.media);
       const root = document.documentElement;
       {% if request.url.path == '/' %}
       // Reserve the first viewport before first paint. If the animation
       // cannot load the links and the portal remain ordinary HTML.
       if (matchMedia('screen').matches && !matchMedia('(prefers-reduced-motion: reduce), (forced-colors: active), (prefers-reduced-transparency: reduce)').matches) {
         root.classList.add('home-opening','over-space');
+        if (!location.hash && !navigator.connection?.saveData) {
+          const fx = document.createElement('link');
+          fx.rel = 'modulepreload';
+          fx.href = '/static/wave-space.js?v=a2';
+          document.head.append(fx);
+        }
       }
       {% endif %}
       if (media.matches && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -45,14 +57,17 @@
               if (!transition) return;
               root.dataset.arrival = 'native';
               // Native reveals can be interrupted by resizing during a link change.
-              transition.ready.catch(() => { delete root.dataset.arrival; });
+              transition.ready.catch(() => {
+                if (root.dataset.arrival === 'native') root.dataset.arrival = 'glass';
+              });
             }, {once:true});
             addEventListener('pageshow', () => setTimeout(() => delete root.dataset.arrival, 1050), {once:true});
           }
         } catch {}
       }
       const load = () => {
-        if (media.matches) import('/static/desktop-glass.js?v=2').catch(() => {});
+        if (media.matches && !glass.hasAttribute('href')) glass.href = glass.dataset.href;
+        if (media.matches) import('/static/desktop-glass.js?v=3').catch(() => {});
       };
       media.addEventListener('change', load);
       load();

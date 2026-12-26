@@ -2,8 +2,6 @@
 from __future__ import annotations
 
 import base64
-import gzip
-import hashlib
 import json
 import os
 import time
@@ -15,16 +13,15 @@ from xml.sax.saxutils import escape
 
 from fastapi import FastAPI, Request
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, Response
-from fastapi.templating import Jinja2Templates
-from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from . import config  # noqa: F401  加载 .env
 from . import db, novel, portal, projects, ratings, socs
+from .delivery import Assets, Pages
 from .faq import FAQ
 
 BASE_DIR = Path(__file__).resolve().parent
-templates = Jinja2Templates(directory=str(BASE_DIR / "templates"))
+templates = Pages(directory=str(BASE_DIR / "templates"))
 
 # 分类配色：用于标签小圆点/胶囊
 CATEGORY_CLASS = {
@@ -107,7 +104,7 @@ templates.env.globals["icp_site_name"] = os.getenv("ICP_SITE_NAME", "").strip()
 
 app = FastAPI(title="修远Eker的Wave", version="0.1.0",
               description="个人自用的武大通知整理小站")
-app.mount("/static", StaticFiles(directory=str(BASE_DIR / "static")), name="static")
+app.mount("/static", Assets(directory=str(BASE_DIR / "static")), name="static")
 
 
 @app.get("/favicon.ico", include_in_schema=False)
@@ -125,42 +122,12 @@ _MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
 # ---------------------------------------------------------------------------
 # 中间件
 # ---------------------------------------------------------------------------
-@app.middleware("http")
-async def etag_gzip(request: Request, call_next):
-    """HTML 页面：gzip 压缩 + ETag 协商缓存（未变化时返回 304，刷新更快）。"""
-    response = await call_next(request)
-    ctype = response.headers.get("content-type", "")
-    if request.method != "GET" or not ctype.startswith("text/html"):
-        return response
-    if not hasattr(response, "body_iterator"):
-        return response
-    body = b""
-    async for chunk in response.body_iterator:
-        body += chunk if isinstance(chunk, bytes) else str(chunk).encode("utf-8")
-    digest = hashlib.md5(body).hexdigest()
-    etag_val = '"' + digest + '"'
-    headers = {
-        "ETag": etag_val,
-        "Cache-Control": "no-cache",
-        "Vary": "Accept-Encoding",
-    }
-    if request.headers.get("if-none-match") == etag_val:
-        return Response(status_code=304, headers=headers)
-    accept = request.headers.get("accept-encoding", "")
-    if "gzip" in accept and len(body) > 1024:
-        body = gzip.compress(body, compresslevel=6)
-        headers["Content-Encoding"] = "gzip"
-    return Response(content=body, status_code=response.status_code,
-                    headers=headers, media_type="text/html; charset=utf-8")
-
-
-@app.middleware("http")
-async def rate_limit(request: Request, call_next):
+def rate_limit(request: Request) -> Response | None:
     """轻量限流：每个 IP 每分钟最多 N 次，防止公开后被刷。"""
-    if request.url.path in ("/healthz", "/rss.xml", "/sitemap.xml"):
-        return await call_next(request)
+    if request.scope["path"] in ("/healthz", "/rss.xml", "/sitemap.xml"):
+        return None
     ip = request.client.host if request.client else "unknown"
-    now_ts = time.time()
+    now_ts = time.monotonic()
     if len(_hits) > 5000:  # 简单防内存膨胀
         _hits.clear()
     bucket = _hits[ip]
@@ -169,16 +136,15 @@ async def rate_limit(request: Request, call_next):
     if len(bucket) >= RATE_LIMIT_PER_MINUTE:
         return Response(status_code=429, content="请求过于频繁，请稍后再试")
     bucket.append(now_ts)
-    return await call_next(request)
+    return None
 
 
-@app.middleware("http")
-async def basic_auth(request: Request, call_next):
+def basic_auth(request: Request) -> Response | None:
     """设置了 WEB_USER / WEB_PASSWORD 时启用 HTTP Basic 认证（/healthz 除外）。"""
     user = os.getenv("WEB_USER", "").strip()
     password = os.getenv("WEB_PASSWORD", "").strip()
-    if not user or not password or request.url.path == "/healthz":
-        return await call_next(request)
+    if not user or not password or request.scope["path"] == "/healthz":
+        return None
 
     header = request.headers.get("authorization", "")
     if header.startswith("Basic "):
@@ -188,12 +154,31 @@ async def basic_auth(request: Request, call_next):
             decoded = ""
         got_user, _, got_password = decoded.partition(":")
         if got_user == user and got_password == password:
-            return await call_next(request)
+            return None
     return Response(
         status_code=401,
         content="需要登录",
         headers={"WWW-Authenticate": 'Basic realm="wave"'},
     )
+
+
+class AccessControl:
+    """Check credentials before rate limiting, without wrapping response streams."""
+
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] == "http":
+            request = Request(scope)
+            rejection = basic_auth(request) or rate_limit(request)
+            if rejection is not None:
+                await rejection(scope, receive, send)
+                return
+        await self.app(scope, receive, send)
+
+
+app.add_middleware(AccessControl)
 
 
 # ---------------------------------------------------------------------------
@@ -217,31 +202,24 @@ def _sources(conn) -> list[dict]:
 
 
 def _overview(conn) -> dict:
-    """首页概览：今日新增、7 天内截止、来源分布、分类分布、重点通知。"""
-    today = conn.execute(
-        """SELECT COUNT(*) c FROM notices
-            WHERE status <> 'archived'
-              AND date(COALESCE(published_at, first_seen_at)) = date('now','localtime')"""
-    ).fetchone()["c"]
-    upcoming = conn.execute(
-        """SELECT COUNT(*) c FROM notices
-            WHERE status <> 'archived'
-              AND deadline_date BETWEEN date('now','localtime')
-                                    AND date('now','localtime','+7 day')"""
-    ).fetchone()["c"]
-    important = [
+    """Compute all three counters together. Only the notices sidebar needs source counts."""
+    result = dict(conn.execute(
+        """SELECT COUNT(*) AS total,
+                  COUNT(CASE WHEN date(COALESCE(published_at, first_seen_at)) =
+                                  date('now','localtime') THEN 1 END) AS today_new,
+                  COUNT(CASE WHEN deadline_date BETWEEN date('now','localtime')
+                         AND date('now','localtime','+7 day') THEN 1 END) AS upcoming
+             FROM notices WHERE status <> 'archived'"""
+    ).fetchone())
+    result["important"] = [
         dict(r) for r in conn.execute(
-            """SELECT n.id, n.title, n.importance, n.category, n.published_at,
-                      n.deadline_date, s.name AS source_name
-                 FROM notices n LEFT JOIN sources s ON s.code = n.source_code
-                WHERE n.importance >= 55 AND n.status <> 'archived'
-                ORDER BY n.importance DESC, COALESCE(n.published_at, n.first_seen_at) DESC
+            """SELECT id, title, published_at FROM notices
+                WHERE importance >= 55 AND status <> 'archived'
+                ORDER BY importance DESC, COALESCE(published_at, first_seen_at) DESC
                 LIMIT 3"""
         )
     ]
-    return {"today_new": today, "upcoming": upcoming,
-            "source_counts": _sources(conn), "category_counts": _categories(conn),
-            "important": important}
+    return result
 
 
 def _decorate(items: list[dict]) -> list[dict]:
@@ -270,12 +248,14 @@ def _list_response(request: Request, *, page_title: str, base_path: str,
         rows = db.query_notices(
             conn, source=source, category=category, q=q, min_score=min_score,
             has_deadline=bool(deadline), month=month,
-            limit=size, offset=(page - 1) * size,
+            limit=size, offset=(page - 1) * size, preview=True,
         )
-        items = _decorate([dict(r) for r in rows])
-        total = db.count_notices(conn)
+        items = [dict(r) for r in rows]
         overview = _overview(conn) if show_overview else None
+        total = overview["total"] if overview is not None else db.count_notices(conn)
         sources = _sources(conn)
+        if overview is not None:
+            overview["source_counts"] = sources
         categories = _categories(conn)
     finally:
         conn.close()
@@ -299,9 +279,9 @@ def portal_home(request: Request):
     """首页门户：通知、视频、项目、工具与 Benchmark。"""
     conn = _conn()
     try:
-        total = db.count_notices(conn)
         overview = _overview(conn)
-        latest = [dict(r) for r in db.query_notices(conn, limit=5)]
+        total = overview["total"]
+        latest = [dict(r) for r in db.query_notices(conn, limit=5, preview=True)]
     finally:
         conn.close()
     data = portal.load()
@@ -322,18 +302,13 @@ def portal_home(request: Request):
 @app.get("/videos", response_class=HTMLResponse)
 def videos_page(request: Request):
     data = portal.load()
-    conn = _conn()
-    try:
-        total = db.count_notices(conn)
-    finally:
-        conn.close()
     tags: list[str] = []
     for v in data["videos"]:
         tag = (v.get("tag") or "").strip()
         if tag and tag not in tags:
             tags.append(tag)
     return templates.TemplateResponse(request, "videos.html", {
-        "videos": data["videos"], "video_tags": tags, "total": total,
+        "videos": data["videos"], "video_tags": tags,
     })
 
 
@@ -342,12 +317,11 @@ def projects_page(request: Request):
     conn = _conn()
     try:
         rows = [dict(r) for r in projects.listing(conn)]
-        total = db.count_notices(conn)
     finally:
         conn.close()
     data = portal.load()
     return templates.TemplateResponse(request, "projects.html", {
-        "projects": rows, "total": total,
+        "projects": rows,
         "submit_open": bool(os.getenv("PROJECT_SUBMIT_KEY", "").strip()),
         "tools": data["tools"],
     })
@@ -399,13 +373,8 @@ async def project_submit(request: Request):
 @app.get("/tools", response_class=HTMLResponse)
 def tools_page(request: Request):
     data = portal.load()
-    conn = _conn()
-    try:
-        total = db.count_notices(conn)
-    finally:
-        conn.close()
     return templates.TemplateResponse(request, "tools.html", {
-        "tools": data["tools"], "total": total,
+        "tools": data["tools"],
     })
 
 
@@ -477,7 +446,7 @@ def soc_page(request: Request):
     return templates.TemplateResponse(request, "socs.html", {
         "current_boards": [board for board in boards if board["kind"] == "current"],
         "legacy_boards": [board for board in boards if board["kind"] == "legacy"],
-        "total_count": socs.count_all(),
+        "total_count": socs.count_all(boards),
     })
 
 
@@ -500,12 +469,13 @@ def novel_page(request: Request):
 @app.get("/novel/{number}", response_class=HTMLResponse)
 def novel_chapter_page(request: Request, number: int):
     """小说逐章阅读与上下章导航。"""
-    item = novel.chapter(number)
+    book = novel.load(characters=False)
+    item = novel.chapter(number, book)
     if item is None:
         return templates.TemplateResponse(request, "404.html",
                                           {"path": request.url.path}, status_code=404)
     return templates.TemplateResponse(request, "novel_chapter.html", {
-        "novel": novel.load(),
+        "novel": book,
         "chapter": item,
     })
 
@@ -702,7 +672,7 @@ def rss(limit: int = 50) -> Response:
     """最新通知的 RSS 订阅源，方便用阅读器跟进。"""
     conn = _conn()
     try:
-        rows = db.query_notices(conn, limit=min(limit, 200))
+        rows = db.query_notices(conn, limit=min(limit, 200), preview=True)
     finally:
         conn.close()
 

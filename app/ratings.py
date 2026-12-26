@@ -8,7 +8,7 @@ import re
 from datetime import date
 from pathlib import Path
 
-import yaml
+from .snapshots import read_yaml
 
 ROOT = Path(__file__).resolve().parent.parent
 RATINGS_FILE = ROOT / "config" / "ratings.yaml"
@@ -131,7 +131,7 @@ def _normalize_reference(items: list) -> list[dict]:
 def load() -> dict:
     if not RATINGS_FILE.exists():
         return {"weighted": [], "plain": [], "reference": []}
-    data = yaml.safe_load(RATINGS_FILE.read_text(encoding="utf-8")) or {}
+    data = read_yaml(RATINGS_FILE)
     return {
         "weighted": _normalize(data.get("time_weighted") or []),
         "plain": _normalize(data.get("plain") or []),
@@ -152,7 +152,7 @@ def load_arena() -> dict:
     """ArenaGalleri 外部盲评结果（参考，不参与总分）。"""
     if not ARENA_FILE.exists():
         return {"updatedAt": "", "totals": {}, "rows": []}
-    data = yaml.safe_load(ARENA_FILE.read_text(encoding="utf-8")) or {}
+    data = read_yaml(ARENA_FILE)
     arena = data.get("arena") or {}
     rows = []
     for item in arena.get("rows") or []:
