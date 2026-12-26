@@ -186,7 +186,7 @@ h1 em {font-style:normal}
 .lb-name {font-size:1.16rem;font-weight:620;letter-spacing:-.025em;overflow-wrap:anywhere}
 .lb-score {font-size:1.35rem;font-weight:650;letter-spacing:-.035em;font-variant-numeric:tabular-nums;position:absolute;right:0;top:0}
 .lb-track {height:9px;overflow:hidden;background:#ededf0;border-radius:10px;margin:10px 0 0}
-.lb-fill {display:block;height:100%;width:clamp(0%,var(--w),100%);background:#59595f;border-radius:inherit;transition:width .28s ease}
+.lb-fill {display:block;height:100%;width:100%;transform-origin:left;transform:scaleX(clamp(0,var(--ratio,1),1));background:#59595f;border-radius:inherit;transition:transform .28s ease}
 .lb-row:has(.top1) .lb-fill {background:#171718}
 .lb-meta {display:flex;justify-content:space-between;gap:12px;align-items:baseline;margin-top:10px;overflow-wrap:anywhere}
 .lb-date {flex:none}

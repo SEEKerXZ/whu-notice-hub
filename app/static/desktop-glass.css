@@ -19,7 +19,8 @@
 .desktop-nav.glass-ready>a[aria-current]::before,.desktop-nav.glass-ready .nav-group[data-current] summary::before {display:none}
 .glass-slider {
   position:absolute;top:0;left:0;pointer-events:none;z-index:-1;
-  width:var(--gw);height:var(--gh);transform:translate3d(var(--gx),var(--gy),0);
+  width:var(--gw);height:var(--gh);transform-origin:left center;
+  transform:translate3d(var(--gx),var(--gy),0) scaleX(var(--gs,1));
   opacity:0;border-radius:var(--gr,999px);overflow:hidden;
   background:
     radial-gradient(ellipse at var(--shine,32%) 0,#fff 0,transparent 66%),
@@ -28,8 +29,9 @@
              inset 2px 2px 2px #fffe,inset -1px -2px 3px #fff,inset 0 -5px 13px #4b5f7c12;
   -webkit-backdrop-filter:blur(8px) saturate(135%);backdrop-filter:blur(8px) saturate(135%);
 }
+.desktop-nav .glass-slider {--gr:calc(19.5px / var(--gs,1)) / 19.5px}
 .glass-slider.tracking {
-  transition:opacity .16s ease,transform .39s var(--spring),width .32s var(--spring),height .32s var(--spring);
+  transition:opacity .16s ease,transform .39s var(--spring);
 }
 .glass-slider.visible {opacity:1}
 .glass-slider::after {
@@ -102,8 +104,9 @@ dialog::backdrop {background:#14203924;-webkit-backdrop-filter:blur(10px);backdr
 .tabs.moving-tabs .tab-indicator {
   pointer-events:none;position:absolute;display:block;height:3px;left:0;top:0;
   border-radius:8px;box-shadow:0 2px 5px #24365a24;
-  background:linear-gradient(#54585f,#151618);transform:translate(var(--gx),var(--gy));width:var(--gw);
-  transition:transform .38s var(--spring),width .38s var(--spring);
+  background:linear-gradient(#54585f,#151618);transform-origin:left center;
+  transform:translate3d(var(--gx),var(--gy),0) scaleX(var(--gs,1));width:var(--gw);
+  transition:transform .38s var(--spring);
 }
 .glass-tap {
   position:fixed;pointer-events:none;z-index:80;overflow:hidden;
@@ -175,9 +178,7 @@ dialog::backdrop {background:#14203924;-webkit-backdrop-filter:blur(10px);backdr
   .faq-item[open] .faq-a,.filters[open]>form {animation:glass-up .29s var(--glide)}
   .cat-panel,.tiles.panel>a {animation:glass-up .33s var(--glide)}
   .lb-fill {transform-origin:left;animation:grow-score .57s var(--glide)}
-  .aa .lb-fill {animation-name:aa-grow}
-  @keyframes aa-grow {from{transform:scaleX(.02)}}
-  @keyframes grow-score {from{transform:scaleX(.1)}}
+  @keyframes grow-score {from{transform:scaleX(0)}}
   html:not([data-glass-visit]) .welcome-copy {animation:glass-up .55s var(--glide)}
   html:not([data-glass-visit]) .page-top {animation:glass-up .39s var(--glide)}
   html:not([data-glass-visit]) .shortcut {animation:glass-up .48s var(--glide) backwards}

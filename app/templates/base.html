@@ -15,12 +15,12 @@
   <link rel="apple-touch-icon" href="/static/apple-touch-icon.png">
   <link rel="manifest" href="/static/site.webmanifest">
   <title>{% block title %}资料学习 · 修远Eker的Wave{% endblock %}</title>
-  <link rel="stylesheet" href="/static/wave.css?v=20261226b">
+  <link rel="stylesheet" href="/static/wave.css?v=20261226c">
   <script defer src="/static/wave.js?v=20261226"></script>
   {% block styles %}{% endblock %}
   <style>.desktop-intro {display:none!important}</style>
-  <link id="desktopGlass" rel="stylesheet" data-href="/static/desktop-glass.css?v=3" blocking="render" media="screen and (min-width: 801px) and (hover: hover) and (pointer: fine)">
-  <noscript><link rel="stylesheet" href="/static/desktop-glass.css?v=3" media="screen and (min-width: 801px) and (hover: hover) and (pointer: fine)"></noscript>
+  <link id="desktopGlass" rel="stylesheet" data-href="/static/desktop-glass.css?v=4" blocking="render" media="screen and (min-width: 801px) and (hover: hover) and (pointer: fine)">
+  <noscript><link rel="stylesheet" href="/static/desktop-glass.css?v=4" media="screen and (min-width: 801px) and (hover: hover) and (pointer: fine)"></noscript>
   <script>
     (() => {
       const glass = document.getElementById('desktopGlass');
@@ -67,7 +67,7 @@
       }
       const load = () => {
         if (media.matches && !glass.hasAttribute('href')) glass.href = glass.dataset.href;
-        if (media.matches) import('/static/desktop-glass.js?v=4').catch(() => {});
+        if (media.matches) import('/static/desktop-glass.js?v=5').catch(() => {});
       };
       media.addEventListener('change', load);
       load();

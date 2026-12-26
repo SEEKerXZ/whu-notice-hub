@@ -15,7 +15,7 @@
         <span class="lb-score">{{ it.score }}</span>
       </div>
       <div class="lb-track">
-        <i class="lb-fill {% if loop.index == 1 %}r1{% elif loop.index == 2 %}r2{% elif loop.index == 3 %}r3{% endif %}" data-score="{{ it.score }}" style="--w:{{ it.score }}%"></i>
+        <i class="lb-fill {% if loop.index == 1 %}r1{% elif loop.index == 2 %}r2{% elif loop.index == 3 %}r3{% endif %}" data-score="{{ it.score }}" style="--ratio:{{ (it.score / 100)|round(6) }}"></i>
       </div>
       {% if not slim and (it.note or it.date) %}
       <div class="lb-meta">
@@ -108,8 +108,8 @@
       var max = 100 - baseline;
       fills.forEach(function (f) {
         var score = parseFloat(f.getAttribute('data-score')) || 0;
-        var w = Math.max(0, Math.min(100, (score - baseline) / max * 100));
-        f.style.setProperty('--w', w + '%');
+        var ratio = Math.max(0, Math.min(1, (score - baseline) / max));
+        f.style.setProperty('--ratio', ratio);
       });
       btn.textContent = baseline ? '条形起点：60' : '条形起点：0';
       btn.setAttribute('aria-pressed', baseline ? 'true' : 'false');

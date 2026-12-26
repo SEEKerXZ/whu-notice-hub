@@ -27,7 +27,7 @@ def independent_requests(monkeypatch):
 def test_motion_asset_versions(client,url,scripts):
     page=client.get(url)
     assert page.status_code==200
-    for item in scripts+["desktop-glass.js?v=4","desktop-glass.css?v=3"]:
+    for item in scripts+["desktop-glass.js?v=5","desktop-glass.css?v=4","wave.css?v=20261226c"]:
         assert "/static/"+item in page.text
         res=client.get("/static/"+item)
         assert res.status_code==200
@@ -59,3 +59,17 @@ def test_visible_graphics_only(client):
     assert "style.width" not in client.get("/static/wuwa.js").text
     css=client.get("/static/intro.css").text
     assert "animation-play-state:paused" in css
+
+
+@pytest.mark.parametrize("url", ["/ratings", "/ratings/archive", "/soc/overall"])
+def test_scale_changes_preserve_bar_layout(client, url):
+    html = client.get(url).text
+    ratios = re.findall(r'style="--ratio:([\d.]+)"', html)
+    assert len(ratios) >= 2
+    assert all(0 <= float(value) <= 1 for value in ratios)
+    assert "setProperty('--w'" not in html
+    wave = client.get("/static/wave.css").text
+    glass = client.get("/static/desktop-glass.css").text
+    assert "scaleX(clamp(0,var(--ratio,1),1))" in wave
+    assert "scaleX(var(--gs,1))" in glass
+    assert not re.search(r"transition:[^;{}]*\b(?:width|height)\s", wave + glass)

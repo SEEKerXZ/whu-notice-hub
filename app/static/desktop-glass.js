@@ -56,7 +56,12 @@ function activate() {
       const y = target.top - container.top - group.clientTop + (tabs ? target.height - 3 : (target.height - height) / 2);
       variable(sheet, 'gx', px(x));
       variable(sheet, 'gy', px(y));
-      variable(sheet, 'gw', px(target.width + 2 * extra));
+      // Keep the navigation and underline layout boxes fixed while gliding.
+      // Dock cells have the same width, so render them directly at native size.
+      const width = target.width + 2 * extra;
+      const track = nav || tabs ? 88 : width;
+      variable(sheet, 'gw', px(track));
+      variable(sheet, 'gs', track > 0 ? width / track : 1);
       variable(sheet, 'gh', px(height));
       if (tabs) group.classList.add('moving-tabs');
       else {
