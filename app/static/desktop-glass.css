@@ -38,6 +38,7 @@
   transform:translateX(-110%);
 }
 .glass-slider.glint::after {animation:reflection .59s var(--glide)}
+.glass-slider.glint.glint-alt::after {animation-name:reflection-alt}
 .shortcuts {
   border:1px solid #283b5721;border-radius:34px;padding:17px 10px;gap:3px;
   background:radial-gradient(ellipse 310px 190px at var(--spot-x,28%) var(--spot-y,60%),#dce4f045,transparent 78%),
@@ -140,6 +141,7 @@ dialog::backdrop {background:#14203924;-webkit-backdrop-filter:blur(10px);backdr
   100% {--glass-radius:var(--reach);opacity:0;visibility:hidden}
 }
 @keyframes reflection {to{transform:translateX(110%)}}
+@keyframes reflection-alt {to{transform:translateX(110%)}}
 @keyframes tap-spread {0%{transform:scale(.01);opacity:.94}65%{opacity:.62}100%{transform:scale(1);opacity:0}}
 @keyframes glass-expand {from{clip-path:circle(0 at var(--ox) var(--oy))}to{clip-path:circle(var(--range) at var(--ox) var(--oy))}}
 @keyframes glass-edge {from{transform:scale(.001)}to{transform:scale(1)}}
@@ -147,11 +149,11 @@ dialog::backdrop {background:#14203924;-webkit-backdrop-filter:blur(10px);backdr
 @keyframes glass-pop {from{opacity:0;scale:.945 .88;translate:0 -6px}to{opacity:1;scale:1;translate:0 0}}
 @keyframes glass-up {from{opacity:.25;translate:0 11px}to{opacity:1;translate:0 0}}
 @keyframes glass-arrive {
-  from{clip-path:circle(0px at var(--from-x) var(--from-y));filter:brightness(1.07) blur(4px)}
+  from{clip-path:circle(0px at var(--from-x) var(--from-y));opacity:.85}
   72%{filter:brightness(1) blur(0)}
-  to{clip-path:circle(var(--reach) at var(--from-x) var(--from-y));filter:none}
+  to{clip-path:circle(var(--reach) at var(--from-x) var(--from-y));opacity:1}
 }
-@keyframes glass-depart {to{filter:blur(9px) brightness(1.08);opacity:.48}}
+@keyframes glass-depart {to{opacity:.48}}
 @media (prefers-reduced-motion:no-preference) {
   @view-transition {navigation:auto}
   ::view-transition-group(root),::view-transition-old(root),::view-transition-new(root) {animation-duration:0s}
@@ -173,6 +175,8 @@ dialog::backdrop {background:#14203924;-webkit-backdrop-filter:blur(10px);backdr
   .faq-item[open] .faq-a,.filters[open]>form {animation:glass-up .29s var(--glide)}
   .cat-panel,.tiles.panel>a {animation:glass-up .33s var(--glide)}
   .lb-fill {transform-origin:left;animation:grow-score .57s var(--glide)}
+  .aa .lb-fill {animation-name:aa-grow}
+  @keyframes aa-grow {from{transform:scaleX(.02)}}
   @keyframes grow-score {from{transform:scaleX(.1)}}
   html:not([data-glass-visit]) .welcome-copy {animation:glass-up .55s var(--glide)}
   html:not([data-glass-visit]) .page-top {animation:glass-up .39s var(--glide)}

@@ -60,7 +60,8 @@
 .tc-day[aria-pressed=true]:not([aria-current]) .tc-number{color:#0063c8;background:#dceeff}
 .tc-dates .tc-day[aria-pressed=true],.tc-dates .tc-day:hover{background:#e9f3ff}
 .tc-focus,.tc-now{position:absolute;pointer-events:none;inset-block:0;left:calc(var(--tc-side) + var(--tc-index)*var(--tc-unit))}
-.tc-focus{background:#f0f7ff;width:var(--tc-unit)}
+.tc-focus{background:#f0f7ff;width:var(--tc-unit);left:var(--tc-side);transform:translateX(calc(var(--tc-index)*var(--tc-unit)))}
+@media(prefers-reduced-motion:no-preference){.tc-focus{transition:transform .16s ease-out}}
 .tc-now{margin-left:calc(var(--tc-unit)*.5);width:1px;background:#067cf091;z-index:2}
 .tc-viewport .tc-row{
   display:flex;align-items:stretch;position:relative;width:100%;height:42px;border-bottom:1px solid #edf2f7;

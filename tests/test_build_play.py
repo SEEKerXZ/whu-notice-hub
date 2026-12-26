@@ -32,7 +32,7 @@ def test_build_page(client):
     assert 'src="/static/board.js' not in html
     assert html.index("build-data.js") < html.index("build-engine.js") < html.index("build.js")
     for asset in ("build-data.js", "build.css", "build-bench.css", "build-engine.js", "build-scene.js", "build-bench.js", "build.js"):
-        version = 5 if asset in ("build-scene.js", "build.js") else 4
+        version = 6 if asset in ("build-scene.js", "build.js", "build.css", "build-bench.js") else 4
         path = f"/static/{asset}?v={version}"
         assert path in html
         result = client.get(path)

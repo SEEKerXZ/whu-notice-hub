@@ -44,6 +44,7 @@
   }
   let releaseTimer=0, pointer=null, samples=0, delayed=0;
   function reveal(p,initial) {
+    const pin=Math.min(0,scrollY-origin-range)+'px';
     const shrinking=1-ease(.015,.20,p);
     // Clear the silhouette while crossing the glass. Focused navigation
     // and open menus stay usable even if a keyboard user skips the flight.
@@ -60,7 +61,7 @@
     prop('dive-alpha',ease(.19,.46,initial)*(1-ease(0,.14,p)));
     // Cancel the page's remaining vertical displacement. Only the camera
     // moves during the passage, so the search bar stays behind the opening.
-    prop('pin',Math.min(0,scrollY-origin-range)+'px');
+    prop('pin',pin);
     prop('eye-line',viewH*.47+'px');
     prop('page-scale',.18+.82*ease(.39,1,p));
     prop('copy-alpha',ease(.23,.64,p));
@@ -79,6 +80,7 @@
     if (!frame && active && enabled && !document.hidden) frame=requestAnimationFrame(draw);
   }
   function showFrame(refresh=true) {
+    if (crossing && !settledAt && scene.progress===(crossing>0?1:0)) settledAt=performance.now();
     if(refresh)reveal(scene.progress,scene.arrival);
     if (scene.progress>=1 && destination>=1) {
       active=false;
@@ -106,7 +108,7 @@
     const travelling=scene.progress!==destination;
     const busy=travelling || now-movement<425 || scene.arrival<.999 || scene.waves.length ||
       Math.abs(scene.progress-lastProgress)>.0001;
-    if (now-prev<(busy ? (desktop.matches ? 12 : 14) : 42)) {next();return;}
+    if (!busy && now-prev<(desktop.matches?32:42)) {next();return;}
     const elapsed=now-prev;
     // Only reduce in-motion fill rate after sustained missed frames, never on
     // the basis of a user-agent string, a single stall or a background pause.
@@ -139,176 +141,181 @@
     showFrame(entering || travelling || lastProgress!==scene.progress);
     if (busy || now-movement<1400 || now-opening<4550) next();
   }
+  // Filter a whole gesture at each edge. One huge wheel delta has the
+  // same weight as one notch, and a falling trackpad tail cannot build up.
   function returnResistance() {
-    let last=-Infinity, start=0, distance=0, previous=0, steady=0;
-    let repeat=false, passed=false;
-    function reset() {
-      last=-Infinity;
-      passed=false;
-    }
-    function push(pixels,now) {
-      const pause=now-last;
-      if (pause>175) {
-        // A second, distinct pull is intentional. A single large trackpad
-        // impulse counts only once, even if it spans the whole viewport.
-        repeat=pause<1850;
-        start=now;
-        distance=steady=previous=0;
-        passed=false;
+    let last=-Infinity, direction=0, started=0, total=0, steady=0;
+    let previous=0, peak=0, falling=0, prior=0;
+    function reset() { direction=0; last=-Infinity; }
+    function push(dir,px,now) {
+      const gap=now-last;
+      if (dir!==direction || gap>190) {
+        // Carry at most one notch from each distinct pull. Otherwise slower
+        // mechanical wheels can miss the higher return threshold forever.
+        prior=dir===direction && gap<1250 && total>=32 && px>=8
+          ? Math.min(210,prior+Math.min(90,total)) : 0;
+        direction=dir;
+        started=now;
+        total=steady=previous=peak=falling=0;
       }
       last=now;
-      const step=Math.min(pixels,110);
-      distance+=step;
-      // A row of wheel notches can also cross the stop without a pause.
-      // Falling momentum samples cannot accumulate deliberate pressure.
-      if (pixels<previous*.94 || pixels<12) steady=0;
-      else steady+=step;
-      previous=pixels;
-      if ((repeat && distance>=85) ||
-          (now-start>=230 && distance>=360 && steady>=180)) passed=true;
-      return passed;
+      const step=Math.min(90,px);
+      total+=step;
+      peak=Math.max(peak,px);
+      falling=px<previous?falling+1:px>previous?0:falling;
+      steady=px<6 || px<previous*.94 || px<peak*.78 || falling>=3 ? 0 : steady+step;
+      previous=px;
+      if (prior>=60 && prior+total>=(dir>0?160:240) && steady>=32) return true;
+      return now-started>=(dir>0?195:255) && total>=(dir>0?360:420) && steady>=150;
     }
     return {push,reset};
   }
   const brake=returnResistance();
-  let stopY=0, protectUntil=0, nextRecoil=0, recoil=null;
-  function clearReturnBrake() {
-    brake.reset();
-    protectUntil=nextRecoil=0;
+  let stopY=0, protectUntil=0, blocked=0, crossing=0, settledAt=0;
+  let touch=null, touchReadyUntil=0, touchDir=0;
+  let nextRecoil=0, recoil=null;
+  const ignore='dialog,.search-pop,.mobile-nav,.dropdown,textarea,select,[contenteditable="true"]';
+  function releaseStop() {
+    blocked=protectUntil=0;
     recoil?.cancel();
     recoil=null;
   }
+  function clearReturnBrake(e) {
+    // A touch pointerdown precedes touchstart. Keep the previous swipe
+    // until we have enough information to distinguish a repeat from a tap.
+    if (e?.pointerType==='touch') return;
+    releaseStop();
+    brake.reset();
+    crossing=touchReadyUntil=touchDir=settledAt=nextRecoil=0;
+    touch=null;
+  }
+  function locked(now) {
+    if (crossing && settledAt && !touching && now-settledAt>=240) crossing=0;
+    return crossing!==0;
+  }
+  function cross(dir) {
+    clearReturnBrake();
+    clearTimeout(restTimer);
+    crossing=dir;
+    inputUntil=0;
+    window.scrollTo({top:origin+(dir>0?range:0),behavior:'instant'});
+    updatePage();
+  }
   function cushion(pixels) {
-    if (recoil?.playState==='running' || !copy.animate) return;
-    const pull=6+12*(1-Math.exp(-pixels/100));
-    recoil=copy.animate([
+    const node=blocked>0?surface:copy;
+    if (recoil?.playState==='running' || !node.animate) return;
+    const pull=-blocked*(4+8*(1-Math.exp(-pixels/100)));
+    recoil=node.animate([
       {translate:'0 0',easing:'cubic-bezier(.22,.65,.35,1)'},
       {translate:'0 '+pull+'px',offset:.26,easing:'cubic-bezier(.2,.65,.25,1)'},
       {translate:'0 0'}
-    ],{duration:360});
+    ],{duration:320});
   }
-  // Native touch scrolls stay passive. Stop a returning flick once at the
-  // content boundary; a fresh swipe from there can reveal the glass again.
-  let touch=null, touchReadyUntil=0;
+  // Keep normal reading, zooming and panning native. A swipe that began
+  // inside the article list can only reach its top, never cross both pages.
   function startPull(e) {
     if (!enabled) return;
     focusNext=false;
-    clearReturnBrake();
     clearTimeout(restTimer);
+    const now=performance.now(), busy=locked(now);
     touching=e.touches.length===1;
-    inputUntil=0;
     touch=null;
-    if (window.visualViewport?.scale>1.01 || e.touches.length!==1 || e.target.closest?.('dialog,.search-pop,.mobile-nav,.dropdown,textarea,select,[contenteditable="true"]')) {
+    inputUntil=0;
+    brake.reset();
+    releaseStop();
+    if (!touching || busy || window.visualViewport?.scale>1.01 || e.target.closest?.(ignore)) {
       touchReadyUntil=0;
       return;
     }
-    const point=e.touches[0], end=origin+range;
-    if (scrollY<origin+range*.835 || scene.progress<.835) {
-      touchReadyUntil=0;
-      return;
-    }
-    touch={x:point.clientX,y:point.clientY,boundary:Math.min(scrollY,end),
-      repeat:scrollY<=end+4 && performance.now()<touchReadyUntil};
+    const p=e.touches[0], edge=origin+range;
+    const dir=scrollY<=origin+4 && scene.progress<.15 ? 1 :
+      scrollY>=edge-4 && scene.progress>.85 ? -1 : 0;
+    if (!dir) return;
+    blocked=dir;
+    stopY=dir>0?origin:edge;
+    protectUntil=now+1200;
+    touch={x:p.clientX,y:p.clientY,dir,atEdge:dir>0 || scrollY<=edge+4,
+      repeat:dir===touchDir && now<touchReadyUntil,travel:0};
+    touchReadyUntil=0;
   }
   function movePull(e) {
     if (!touch || e.touches.length!==1) return;
-    const point=e.touches[0];
-    const dy=point.clientY-touch.y, dx=point.clientX-touch.x;
-    if (Math.max(Math.abs(dy),Math.abs(dx))<3) return;
-    if (dy<0 && -dy>=Math.abs(dx)) {
-      protectUntil=touchReadyUntil=0;
-      touch.x=point.clientX;
-      touch.y=point.clientY;
-      touch.repeat=false;
-      return;
-    }
-    if (Math.abs(dx)>dy) {
-      protectUntil=touchReadyUntil=0;
-      touch=null;
-      return;
-    }
-    if (touch.repeat && dy>=34) {
-      // The user deliberately pulled again. Let native momentum take over.
-      protectUntil=touchReadyUntil=0;
-      touch=null;
-      return;
-    }
-    stopY=touch.boundary;
-    protectUntil=performance.now()+900;
+    const p=e.touches[0], dx=Math.abs(p.clientX-touch.x);
+    const dy=(touch.y-p.clientY)*touch.dir;
+    if (Math.max(Math.abs(dy),dx)<3) return;
+    if (dy<=dx) {touch.travel=0;return;}
+    touch.travel=dy;
+    const now=performance.now();
+    protectUntil=now+1200;
+    if (!touch.atEdge) return;
+    const threshold=touch.repeat?86:Math.max(150,Math.min(215,viewH*.22));
+    if (dy>=threshold) {cross(touch.dir);return;}
+    if (dy>=36 && now>=nextRecoil) {cushion(dy);nextRecoil=now+340;}
   }
   function endPull(e) {
     touching=e.touches.length>0;
-    if(!touching) {
-      if(scene.progress<.95)inputUntil=performance.now()+850;
-      settleScroll();
+    const now=performance.now();
+    if (touch && touch.atEdge && e.type==='touchend' && touch.travel>=64) {
+      touchDir=touch.dir;
+      touchReadyUntil=now+1250;
     }
-    if (e.type==='touchcancel') {
-      protectUntil=touchReadyUntil=0;
-    } else if (touch && protectUntil) {
-      protectUntil=performance.now()+1900;
-    }
+    if (blocked) protectUntil=now+1450;
     touch=null;
+    if (!touching) settleScroll();
   }
   function onWheel(event) {
     const mode=event.deltaMode;
     if (!enabled || event.defaultPrevented || event.ctrlKey || event.metaKey ||
         event.shiftKey || event.altKey || Math.abs(event.deltaX)>=Math.abs(event.deltaY) ||
-        event.target.closest?.('dialog,.search-pop,.dropdown,textarea,select,[contenteditable="true"]')) return;
+        event.target.closest?.(ignore) || window.visualViewport?.scale>1.01) return;
     focusNext=false;
-    if (event.deltaY>0) {
-      touchReadyUntil=0;
-      clearReturnBrake();
-      if(scene.progress<.93){
-        inputUntil=performance.now()+320;
-        if(scrollY>=origin+range-.75 && event.cancelable)event.preventDefault();
-      }
+    touchReadyUntil=0;
+    const now=performance.now();
+    if (locked(now)) {
+      if (event.cancelable) event.preventDefault();
       return;
     }
-    // Only the boundary between the portal and the opening has resistance.
-    // Normal scrolling inside either section stays native.
-    const y=scrollY, edge=origin+range;
-    inputUntil=0;
-    if (y<origin+range*.835 || scene.progress<.835) return;
-    const units=mode===1 ? 20 : mode===2 ? viewH : 1;
-    const pixels=-event.deltaY*units;
-    const gap=Math.max(0,y-edge);
-    const now=performance.now();
-    stopY=Math.min(y,edge);
-    protectUntil=now+180;
-    if (gap>pixels+1) {
+    if (blocked && protectUntil>now) holdAtBoundary();
+    const dir=Math.sign(event.deltaY), edge=origin+range;
+    const gap=dir>0?origin-scrollY:scrollY-edge;
+    const pixels=Math.abs(event.deltaY)*(mode===1?20:mode===2?viewH:1);
+    if (gap < -4 || (dir>0?scene.progress>.15:scene.progress<.85)) {
+      releaseStop();
       brake.reset();
       return;
     }
-    const remainder=Math.max(1,pixels-gap);
-    if (brake.push(remainder,now)) {
-      protectUntil=0;
-      recoil?.cancel();
-      return;
-    }
+    blocked=dir;
+    stopY=dir>0?origin:edge;
+    protectUntil=now+290;
+    if (gap>pixels+1) {brake.reset();return;}
     if (event.cancelable) event.preventDefault();
-    if (gap>1) window.scrollTo({top:edge,behavior:'instant'});
-    if (now>=nextRecoil) cushion(remainder);
-    nextRecoil=now+175;
+    if (gap>1) window.scrollTo({top:stopY,behavior:'instant'});
+    const remaining=Math.max(0,pixels-Math.max(gap,0));
+    if (brake.push(dir,remaining,now)) {cross(dir);return;}
+    if (now>=nextRecoil) cushion(remaining);
+    nextRecoil=now+190;
   }
-  // Some browsers make momentum events non-cancelable or animate several
-  // wheel ticks together. Clip any residual travel in that gesture only.
+  // Some browsers make later momentum samples non-cancelable.
   function holdAtBoundary() {
-    if (protectUntil && performance.now()<protectUntil && scrollY<stopY-1) {
-      const excess=stopY-scrollY;
-      window.scrollTo({top:stopY,behavior:'instant'});
-      touchReadyUntil=performance.now()+2000;
-      if (performance.now()>=nextRecoil) cushion(excess);
-      nextRecoil=performance.now()+175;
+    const now=performance.now();
+    const pin=locked(now);
+    const target=pin?origin+(crossing>0?range:0):stopY;
+    if (pin ? Math.abs(scrollY-target)>.75 :
+        blocked && (touch || now<protectUntil) && blocked*(scrollY-target)>.75) {
+      const excess=Math.abs(scrollY-target);
+      window.scrollTo({top:target,behavior:'instant'});
+      if (!pin && now>=nextRecoil) cushion(excess);
+      nextRecoil=now+190;
     }
   }
   function settleScroll() {
     clearTimeout(restTimer);
     if (touching || destination<=0 || destination>=1 || !enabled || window.visualViewport?.scale>1.01) return;
-    // Complete a short wheel gesture or swipe. Never leave a partly open
-    // aperture covering the home page when the user lifts their finger.
+    // Settle a partial native gesture or scrollbar movement at an endpoint.
     restTimer=setTimeout(()=>{
       if (!enabled || touching || destination<=0 || destination>=1 || document.hidden) return;
-      const enter=goingIn?destination>Math.min(.052,32/range):destination>.92;
+      const enter=blocked ? (goingIn?destination>=.32:destination>.68)
+        : (goingIn?destination>Math.min(.052,32/range):destination>.92);
       window.scrollTo({top:origin+(enter?range:0),behavior:'instant'});
       updatePage();
     },155);
@@ -324,6 +331,8 @@
       goingIn=target>destination;
       if(!goingIn)focusNext=false;
       movement=performance.now();
+      // Do not charge any time spent on a settled page to the first frame.
+      if(!frame && movement-prev>80)prev=movement;
       destination=target;
     }
     if (jump) {
@@ -344,7 +353,7 @@
   }
   function measure() {
     if (!enabled) return;
-    clearReturnBrake();
+    if (!crossing && !touch && performance.now()>=protectUntil) clearReturnBrake();
     // Keep the same offset into the portal on desktop height changes.
     const previousEnd=viewH ? origin+range : null;
     const rect=surface.getBoundingClientRect();
@@ -428,6 +437,7 @@
     if (!enabled || focusNext) return;
     const search=event.target.id==='searchInput';
     if (scene.progress<1 || scrollY<origin+range*(search ? .99 : .73)) {
+      clearReturnBrake();
       window.scrollTo({top:origin+range,behavior:'instant'});
       updatePage(true);
     }
@@ -514,7 +524,7 @@
       ? scrollY : null;
     if (!returning) root.classList.toggle('over-space',scrollY<surface.clientHeight*.25);
     try {
-      const {createSpace}=await import('/static/wave-space.js?v=a2');
+      const {createSpace}=await import('/static/wave-space.js?v=a3');
       if (!screenMedia.matches || reduced.matches) return;
       space=createSpace(canvas);
       enabled=true;

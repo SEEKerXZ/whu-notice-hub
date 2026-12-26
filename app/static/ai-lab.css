@@ -44,8 +44,9 @@
 #aiLab .al-row span{text-align:left}
 #aiLab .al-row b{text-align:right;font-weight:550;font-variant-numeric:tabular-nums}
 #aiLab .al-bar{position:relative;height:12px;border-radius:20px;background:#edf2fa;overflow:hidden}
+#aiLab .al-axis i{left:50%}
 #aiLab .al-axis:after{content:"";position:absolute;height:100%;top:0;left:50%;width:1px;background:#a1b0cc}
-#aiLab .al-bar i{position:absolute;left:0;top:0;height:100%;background:linear-gradient(105deg,#52a4ff,#4475dc);border-radius:20px}
+#aiLab .al-bar i{position:absolute;left:0;top:0;height:100%;width:100%;transform-origin:left center;transform:scaleX(0);background:linear-gradient(105deg,#52a4ff,#4475dc);border-radius:20px}
 #aiLab .al-row:nth-child(2) .al-axis i{background:linear-gradient(100deg,#47c8c9,#039879)}
 #aiLab .al-row:nth-child(3) .al-axis i,#aiLab .al-max .al-bar i{background:var(--grad)}
 #aiLab .al-max{color:#3450ba;font-weight:650}
@@ -71,7 +72,10 @@
   #aiLab .al-footer button:enabled:hover{filter:brightness(.9)}
 }
 @media(prefers-reduced-motion:no-preference){
-  #aiLab .al-probs i,#aiLab button{transition:width .24s,background-color .2s,color .2s,transform .2s}
+  #aiLab button{transition:background-color .2s,color .2s,transform .2s}
+  #aiLab .al-probs i{transition:transform .12s ease-out}
+  #aiLab .al-axis i{transition:transform .18s ease-out}
+  #aiLab .al-merge path{transition:opacity .17s,stroke-width .17s}
   #aiLab .al-footer button:active{transform:scale(.97)}
   #aiLab .al-lines path{stroke-dasharray:700;animation:al-trace .55s ease-out both}
   #aiLab .al-answer strong,#aiLab .al-vec,#aiLab .al-probs{animation:al-rise .32s ease-out}

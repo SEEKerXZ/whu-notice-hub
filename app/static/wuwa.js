@@ -68,7 +68,7 @@
       return '<label class="tw-task"><input type="checkbox" data-task="'+id+'" '+(on?'checked':'')+'><span><b>'+esc(title)+'</b><small>'+esc(help)+'</small></span><em>'+(k==='weekly'?'本周':'今日')+'</em></label>';
     }).join('') || '<p class="tw-empty">可在管理待办中选回要跟踪的项目。</p>';
     $('score').textContent=done+' / '+rows.length+(done===rows.length&&done?' · 已完成':'');
-    $('done').style.width=(rows.length ? 100*done/rows.length : 0)+'%';
+    $('done').style.transform='scaleX('+(rows.length?done/rows.length:0)+')';
     $('reset').textContent='距每日刷新 '+eta((day()+1)*DAY+RESET-ZONE-now());
   }
   function star(e) {

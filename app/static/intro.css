@@ -204,3 +204,7 @@ html.tour-on .dive {pointer-events:var(--dive-hit,none)}
   .dive {flex-direction:row;bottom:max(6px,env(safe-area-inset-bottom));gap:6px;padding:0 20px;min-height:44px}
   .dive svg {width:16px;height:16px}
 }
+
+html.tour-on .wave-space[data-covered] .dive svg {animation-play-state:paused}
+html.tour-on .wave-space:not([data-covered]) {touch-action:pan-x pinch-zoom}
+@media(prefers-reduced-motion:reduce){html.tour-on .dive svg{animation:none}}

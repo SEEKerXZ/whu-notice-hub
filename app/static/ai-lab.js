@@ -69,10 +69,10 @@
     <p>真实语言模型通常有更大的词表、更高的维度和许多层，还涉及位置信息、多头注意力、前馈网络与残差连接。注意力权重只说明这一步如何混合信息，不能单独解释整个预测。</p>
   </details>
   <p class="al-caption">交互教学示意 · 本页在浏览器内计算，不调用在线模型。</p>`;
-  function tokens() {
+  function tokens(weights) {
     return `<div class="al-grid" role="group" aria-label="选择词元">${context().map((id,i)=>`
       <button type="button" data-pos="${i}" aria-pressed="${i===selected}" class="${step===2&&i>selected?'al-later':''}">
-        ${vocab[id]}<small>${step===2 ? (i>selected?'遮蔽':percent(attention(selected).weights[i])) : '#'+String(id).padStart(2,'0')}</small>
+        ${vocab[id]}<small>${step===2 ? (i>selected?'遮蔽':percent(weights[i])) : '#'+String(id).padStart(2,'0')}</small>
       </button>`).join('')}</div>`;
   }
   function lines(weights) {
@@ -80,25 +80,55 @@
     const x=i=>(i+.5)/ids.length*1000;
     const start=500;
     return `<svg class="al-lines" aria-hidden="true" viewBox="0 0 1000 74" preserveAspectRatio="none" fill="none">${ids.map((id,i)=>{
-      const w=weights?weights[i]:.12;
-      if(!w) return '';
-      return `<path d="M${start} 0 C${start} 34 ${x(i)} 29 ${x(i)} 74" vector-effect="non-scaling-stroke" stroke="currentColor" opacity="${.38+.62*w}" stroke-width="${1+10*w}"/>`;
+      const w=weights?(weights[i]||0):.12;
+      return `<path d="M${start} 0 C${start} 34 ${x(i)} 29 ${x(i)} 74" vector-effect="non-scaling-stroke" stroke="currentColor" opacity="${w ? .38+.62*w : 0}" stroke-width="${1+10*w}"/>`;
     }).join('')}</svg>`;
+  }
+  function explain(id,value) {
+    if(step===0)return `「${vocab[id]}」对应编号 <strong>${id}</strong>。词元可以是词、字，也可以是标点。`;
+    if(step===1)return `从向量表中取出「${vocab[id]}」对应的这一行。编号只用来查表，大小不表示词义远近。`;
+    return `「${vocab[id]}」在这个位置得到 <strong>[${value.map(n=>n.toFixed(2)).join(', ')}]</strong>。越粗的线，权重越大。预测时使用最后一个位置。`;
+  }
+  // Keep the same controls, SVG and bars while selecting a different
+  // token. This preserves keyboard focus and lets transitions continue.
+  function selectToken(next) {
+    if(selected===next || step>2)return;
+    selected=next;
+    const id=context()[selected];
+    const {weights,value}=step===2?attention(selected):{};
+    root.querySelectorAll('[data-pos]').forEach((b,i)=>{
+      b.setAttribute('aria-pressed',String(i===selected));
+      if(step===2) {
+        b.classList.toggle('al-later',i>selected);
+        b.querySelector('small').textContent=i>selected?'遮蔽':percent(weights[i]);
+      }
+    });
+    if(step===1)root.querySelectorAll('.al-vec .al-row').forEach((row,i)=>{
+      const v=vectors[id][i];
+      row.querySelector('i').style.transform='scaleX('+(v*.28)+')';
+      row.querySelector('b').textContent=(v>0?'+':'')+v.toFixed(2);
+    });
+    if(step===2)root.querySelectorAll('.al-merge path').forEach((p,i)=>{
+      const w=weights[i]||0;
+      p.setAttribute('opacity',String(w ? .38+.62*w : 0));
+      p.setAttribute('stroke-width',String(1+10*w));
+    });
+    $('#alViz .al-note').innerHTML=explain(id,value);
   }
   function board() {
     const id=context()[selected];
     if(step===0) return `<div class="al-node">分词器</div>${lines()}${tokens()}
-      <p class="al-note">「${vocab[id]}」对应编号 <strong>${id}</strong>。词元可以是词、字，也可以是标点。</p>`;
+      <p class="al-note">${explain(id)}</p>`;
     if(step===1) return `${tokens()}<div class="al-vec">${vectors[id].map((v,i)=>`
       <div class="al-row"><span>维度 ${i+1}</span>
-      <div class="al-bar al-axis"><i style="left:${50+Math.min(0,v)*28}%;width:${Math.abs(v)*28}%"></i></div>
+      <div class="al-bar al-axis"><i style="transform:scaleX(${v*.28})"></i></div>
       <b>${v>0?'+':''}${v.toFixed(2)}</b></div>`).join('')}</div>
-      <p class="al-note">从向量表中取出「${vocab[id]}」对应的这一行。编号只用来查表，大小不表示词义远近。</p>`;
+      <p class="al-note">${explain(id)}</p>`;
     if(step===2) {
       const {weights,value}=attention(selected);
-      return `${tokens()}<div class="al-merge">${lines(weights)}</div>
+      return `${tokens(weights)}<div class="al-merge">${lines(weights)}</div>
         <div class="al-node">加权汇总</div>
-        <p class="al-note">「${vocab[id]}」在这个位置得到 <strong>[${value.map(n=>n.toFixed(2)).join(', ')}]</strong>。越粗的线，权重越大。预测时使用最后一个位置。</p>`;
+        <p class="al-note">${explain(id,value)}</p>`;
     }
     if(step===3) return `<div class="al-tem"><label for="alTemp">温度</label><input id="alTemp" type="range" min=".2" max="2" step=".1" value="${temperature}"><output for="alTemp"></output></div>
       <div class="al-probs">${distribution().map(o=>`<div class="al-row"><span>${vocab[o.id]}</span><div class="al-bar"><i></i></div><b></b></div>`).join('')}</div>
@@ -115,12 +145,14 @@
     root.querySelectorAll('.al-probs .al-row').forEach((row,i)=>{
       const o=pool[i];
       row.querySelector('b').textContent=percent(o.p);
-      row.querySelector('i').style.width=percent(o.p);
+      row.querySelector('i').style.transform='scaleX('+o.p+')';
       row.classList.toggle('al-max',o.p===max);
       row.title='原始分数 '+o.score.toFixed(3);
     });
   }
+  let barFrame=0;
   function draw() {
+    if(barFrame){cancelAnimationFrame(barFrame);barFrame=0;}
     root.style.setProperty('--count',context().length);
     root.querySelectorAll('[data-case]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.case===weather)));
     root.querySelectorAll('[data-go]').forEach(b=>{
@@ -154,7 +186,7 @@
   root.addEventListener('input',e=>{
     if(e.target.id!=='alTemp') return;
     temperature=+e.target.value;
-    syncBars();
+    if(!barFrame)barFrame=requestAnimationFrame(()=>{barFrame=0;if(step===3)syncBars()});
   });
   root.addEventListener('click',e=>{
     const b=e.target.closest('button');
@@ -168,9 +200,7 @@
       if(step===4) sample();
       draw();
     } else if('pos' in d) {
-      selected=+d.pos;
-      draw();
-      root.querySelector('[data-pos="'+selected+'"]').focus({preventScroll:true});
+      selectToken(+d.pos);
     } else if('go' in d) go(+d.go);
     else if(d.action==='reset') start();
     else if(d.action==='back') go(step-1);

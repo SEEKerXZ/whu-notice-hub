@@ -33,9 +33,16 @@ const $=s=>root.querySelector(s), c=$('canvas'), g=c.getContext('2d');
 let selected=0, hover=-1, yaw=.39, pitch=.59, zoom=1, wanted=1, cx=122, cz=152, tx=cx,tz=cz;
 let W,H,dpr,frame,sy,cy,sp,cp,f,ox,oy,hits=[];
 const units=[], centers=[], bounds=(v,a,b)=>Math.max(a,Math.min(b,v));
+// Only the latest frame participates in picking. Reuse its projected
+// vertices on the next paint and keep ad-hoc pointer projections separate.
+const pointPool=[];
+let pointIndex=-1;
 function project(x,z,h=0){
  const a=x-cx,b=z-cz,q=-a*sy+b*cy, k=f*980/(980-q*sp-h*cp);
- return [ox+(a*cy+b*sy)*k,oy+(q*cp-h*sp)*k];
+ const i=pointIndex<0?-1:pointIndex++;
+ const p=i<0?[0,0]:pointPool[i]||(pointPool[i]=[0,0]);
+ p[0]=ox+(a*cy+b*sy)*k;p[1]=oy+(q*cp-h*sp)*k;
+ return p;
 }
 const dark='#0e1928',blue='#3288e6',edge='#bbccda',steel='#75899e',silver='#e0eaf2',gold='#deb365',ink='#293e53',pcb='#153652';
 function unit(id,x,z,w,d,h,build){
@@ -44,7 +51,7 @@ function unit(id,x,z,w,d,h,build){
  if(id>=0&&!centers[id]) centers[id]=[x+w/2,z+d/2,h];
 }
 function path(p,fill,line,width=.6){
- g.beginPath();g.moveTo(...p[0]);for(let i=1;i<p.length;i++)g.lineTo(...p[i]);
+ g.beginPath();g.moveTo(p[0][0],p[0][1]);for(let i=1;i<p.length;i++)g.lineTo(p[i][0],p[i][1]);
  if(fill){g.closePath();g.fillStyle=fill;g.fill()}
  if(line){g.lineWidth=width;g.strokeStyle=line;g.stroke()}
 }
@@ -64,7 +71,7 @@ function shade(col,l){
  return colorCache.get(k)
 }
 function box(x,z,w,d,h,y,col,stroke){
- const b=quad(x,z,w,d,y),t=quad(x,z,w,d,y+h);
+ const b=h>0?quad(x,z,w,d,y):null,t=quad(x,z,w,d,y+h);
  if(h>0) for(let i=0;i<4;i++){
  const j=(i+1)%4, a=t[i],r=t[j],p=b[i];
  if((r[0]-a[0])*(p[1]-a[1])-(r[1]-a[1])*(p[0]-a[0])>=0) continue;
@@ -72,10 +79,24 @@ function box(x,z,w,d,h,y,col,stroke){
  }
  face(t,col,stroke);
 }
+const circle20=Array.from({length:20},(_,i)=>[Math.cos(i*Math.PI/10),Math.sin(i*Math.PI/10)]);
 function disk(x,z,r,h,y,col){
- const rim=m=>Array.from({length:20},(_,i)=>project(x+r*Math.cos(i*Math.PI/10),z+r*Math.sin(i*Math.PI/10),m));
- const a=rim(y),b=rim(y+h);
- if(h>0) for(let i=0;i<20;i++){const j=(i+1)%20;path([a[i],a[j],b[j],b[i]],shade(col,.49))}
+ const a=h>0?new Array(20):null,b=new Array(20);
+ for(let i=0;i<20;i++){
+  const px=x+r*circle20[i][0],pz=z+r*circle20[i][1];
+  if(a)a[i]=project(px,pz,y);
+  b[i]=project(px,pz,y+h);
+ }
+ if(a){
+  // All visible sides have the same material. Fill them in one call.
+  g.beginPath();
+  for(let i=0;i<20;i++){
+   const j=(i+1)%20,s=b[i],t=b[j],u=a[i],v=a[j];
+   if((t[0]-s[0])*(u[1]-s[1])>=(t[1]-s[1])*(u[0]-s[0]))continue;
+   g.moveTo(s[0],s[1]);g.lineTo(t[0],t[1]);g.lineTo(v[0],v[1]);g.lineTo(u[0],u[1]);g.closePath();
+  }
+  g.fillStyle=shade(col,.49);g.fill();
+ }
  face(b,col,'#0b213b88');
 }
 function text(t,x,z,y,size,color){
@@ -238,13 +259,14 @@ function label(k){
  g.fill();g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.fillText(name,left+w/2,top+.5);g.restore()
 }
 function paint(){
+ pointIndex=0;
  sy=Math.sin(yaw);cy=Math.cos(yaw);sp=Math.sin(pitch);cp=Math.cos(pitch);
  f=1;ox=oy=0;
  const q=quad(0,0,244,305,0).concat(quad(0,0,244,305,29));
  const a=q.map(p=>p[0]),b=q.map(p=>p[1]);
  f=zoom*Math.min((W-30)/(Math.max(...a)-Math.min(...a)),(H-70)/(Math.max(...b)-Math.min(...b)));
  ox=W/2;oy=H/2+10;
- hits=[];g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
+ hits.length=0;g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
  g.lineJoin='round';deck();
  const depth=u=>-(u.x+u.w/2)*sy+(u.z+u.d/2)*cy;
  units.sort((a,b)=>depth(a)-depth(b));
@@ -267,16 +289,18 @@ function paint(){
  path(q,id===selected?'#1aa5ff29':'#5ff7ea20',id===selected?'#68efff':'#fff',1.45)
  }
  }
- label(hover>=0?hover:selected)
+ label(hover>=0?hover:selected);
+ pointIndex=-1;
 }
 let last=0,visible=true;
 const reduce=matchMedia('(prefers-reduced-motion:reduce)');
 function tick(now){
  frame=0;if(!visible||document.hidden||!W||!H)return;
- const k=reduce.matches?1:1-Math.exp(-bounds(now-last,14,40)/72);last=now;
+ const elapsed=last?bounds(now-last,0,48):1000/60;
+ const k=reduce.matches?1:1-Math.exp(-elapsed/72);last=now;
  cx+=(tx-cx)*k;cz+=(tz-cz)*k;zoom+=(wanted-zoom)*k;
  if(Math.abs(tx-cx)+Math.abs(tz-cz)+50*Math.abs(zoom-wanted)>.1)pending();
- else {cx=tx;cz=tz;zoom=wanted}
+ else {cx=tx;cz=tz;zoom=wanted;last=0}
  paint()
 }
 function pending(){if(!frame&&visible&&!document.hidden)frame=requestAnimationFrame(tick)}

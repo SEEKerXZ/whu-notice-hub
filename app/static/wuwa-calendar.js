@@ -24,7 +24,7 @@
   const begin = rows.length ? Math.min(...rows.map(x=>x.from)) : today;
   const finish = rows.length ? Math.max(...rows.map(x=>Number.isFinite(x.to)?x.to:x.from)) : today+6;
   let chosen = cap(today,begin,finish), full = true, kind = 'all', lo, hi, side, unit, seenWidth=0;
-  let displayed=[], days=[], pointerIndex=-1, marker, offsetFrame=0;
+  let displayed=[], days=[], pointerIndex=-1, marker, marked=null, offsetFrame=0;
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   function el(tag, cls, txt) {
     const node=document.createElement(tag);
@@ -46,19 +46,23 @@
   }
   function controls() {
     const now=month(chosen);
-    prev.disabled=full ? box.scrollLeft<=1 : now<=month(Math.min(today,begin));
-    next.disabled=full ? box.scrollLeft+box.clientWidth>=box.scrollWidth-1 : now>=month(Math.max(today,finish));
+    const left=box.scrollLeft, max=box.scrollWidth-box.clientWidth;
+    const start=full ? left<=1 : now<=month(Math.min(today,begin));
+    const end=full ? left>=max-1 : now>=month(Math.max(today,finish));
+    if(prev.disabled!==start)prev.disabled=start;
+    if(next.disabled!==end)next.disabled=end;
   }
   function center(n,animate) {
     const left=(n-lo+.5)*unit-(box.clientWidth-side)*.5;
     box.scrollTo({left:Math.max(0,left),behavior:animate&&!calm.matches?'smooth':'instant'});
   }
   function mark() {
-    days.forEach((b,i)=>{
-      const on=chosen===lo+i;
-      b.tabIndex=on?0:-1;
-      b.setAttribute('aria-pressed',String(on));
-    });
+    const current=days[chosen-lo];
+    if(marked!==current){
+      if(marked){marked.tabIndex=-1;marked.setAttribute('aria-pressed','false')}
+      if(current){current.tabIndex=0;current.setAttribute('aria-pressed','true')}
+      marked=current;
+    }
     marker.style.setProperty('--tc-index',chosen-lo);
     const active=displayed.filter(x=>x.from<=chosen&&x.to>=chosen)
       .sort((a,b)=>(a.to===chosen?0:a.from===chosen?1:2)-(b.to===chosen?0:b.from===chosen?1:2) || a.to-b.to);
@@ -96,10 +100,12 @@
     dates.setAttribute('role','group');
     dates.setAttribute('aria-label','日期');
     dates.append(el('span','corner',displayed.length+' 项日程'));
-    days=[];pointerIndex=-1;
+    days=[];pointerIndex=-1;marked=null;
     for(let d=lo;d<=hi;d++){
       const b=el('button','day');
       b.dataset.day=d;
+      b.tabIndex=-1;
+      b.setAttribute('aria-pressed','false');
       b.setAttribute('aria-label',iso(d)+' 周'+week(d));
       if (d===today) b.setAttribute('aria-current','date');
       const dt=date(d);
@@ -187,7 +193,8 @@
     if(!offsetFrame) offsetFrame=requestAnimationFrame(()=>{offsetFrame=0;controls()});
   },{passive:true});
   // Panning is native for touch and trackpads. A mouse drag must not open an event.
-  let pan=null, suppress=false;
+  let pan=null, suppress=false, dragFrame=0, panTo=0;
+  function applyPan(){dragFrame=0;box.scrollLeft=panTo}
   box.addEventListener('pointerdown',e=>{
     suppress=false;
     if(e.pointerType==='mouse' && e.button===0 && e.clientX<box.getBoundingClientRect().left+box.clientWidth)
@@ -198,11 +205,15 @@
     const diff=pan.x-e.clientX;
     if(!suppress && Math.abs(diff)<6)return;
     if(!suppress){box.setPointerCapture(e.pointerId);suppress=true}
-    box.scrollLeft=pan.left+diff;
+    panTo=pan.left+diff;
+    if(!dragFrame)dragFrame=requestAnimationFrame(applyPan);
   },{passive:true});
   for(const ev of ['pointerup','pointercancel','lostpointercapture']){
     window.addEventListener(ev,e=>{
-      if(pan && pan.id===e.pointerId){pan=null;setTimeout(()=>{suppress=false},0)}
+      if(pan && pan.id===e.pointerId){
+        if(dragFrame){cancelAnimationFrame(dragFrame);applyPan()}
+        pan=null;setTimeout(()=>{suppress=false},0);
+      }
     });
   }
   box.addEventListener('click',e=>{if(suppress&&e.detail)e.stopPropagation()},true);

@@ -33,30 +33,27 @@ window.WaveBench = function showBench(root,report,previous,challenge,done,onFini
     <p class="wb-note">分数取自 <a href="https://opendata.blender.org/about/" target="_blank" rel="noopener noreferrer">Blender Open Data ↗</a>，越高表示渲染越快。${report.items[0].fixed?'CPU 采用 LessWork Lab 整理的 Blender 4.5.0 数据，跨版本比较需谨慎。':''}这是两款部件的公开记录，未对本机或这套整机执行测试。</p>
     <div class="wb-actions"><small role="status">展示成绩中</small><button type="button">跳过动画</button></div>`;
   const arcs=[...root.querySelectorAll('.wb-fill')];
-  const start=performance.now(),button=$('button');
-  let frame=0,closed=false,complete=false;
+  const button=$('button'),animations=[];
+  let closed=false,complete=false;
+  function stop(){for(const motion of animations){motion.onfinish=null;motion.cancel()}animations.length=0}
   function finish(){
     if(closed||complete)return;
     complete=true;
-    cancelAnimationFrame(frame);
+    stop();
     arcs.forEach(a=>a.setAttribute('stroke-dashoffset','0'));
     $('.wb-actions small').textContent='已记入「方案」';
     button.textContent='继续改装';
     onFinish(report);
   }
-  function tick(t){
-    if(closed||complete)return;
-    const p=Math.max(0,(t-start)/1600);
-    if(p>=1){finish();return}
-    arcs.forEach((a,i)=>{
-      const x=Math.min(1,Math.max(0,(p-i*.21)/.79));
-      a.setAttribute('stroke-dashoffset',String(100*(1-x)**3));
-    });
-    frame=requestAnimationFrame(tick);
-  }
   function activate(){if(complete)done();else finish()}
   button.addEventListener('click',activate);
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches)finish();
-  else tick(start);
-  return ()=>{closed=true;cancelAnimationFrame(frame);button.removeEventListener('click',activate)};
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches || !arcs[0]?.animate)finish();
+  else {
+    // The browser owns the cubic sweep. Only update the report at the end.
+    for(const [i,arc] of arcs.entries())animations.push(arc.animate(
+      [{strokeDashoffset:'100'},{strokeDashoffset:'0'}],
+      {duration:1264,delay:i*336,fill:'both',easing:'cubic-bezier(.333333,1,.666667,1)'}));
+    animations[animations.length-1].onfinish=finish;
+  }
+  return ()=>{closed=true;stop();button.removeEventListener('click',activate)};
 };

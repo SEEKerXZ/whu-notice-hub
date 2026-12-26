@@ -72,7 +72,7 @@
 #buildLab .pc-foot>span{margin-left:auto}
 #buildLab #pcMessage{position:fixed;left:50%;transform:translateX(-50%);bottom:max(30px,env(safe-area-inset-bottom));width:max-content;max-width:90vw;font-size:14px;text-align:center;padding:12px 19px;background:#10243eea;color:white;border-radius:20px;pointer-events:none;z-index:70;box-shadow:0 6px 24px #113c651c}
 #buildLab #pcMessage:empty{display:none}
-#buildLab .pc-ghost{position:fixed;z-index:80;pointer-events:none;filter:drop-shadow(0 9px 8px #16395d42);width:88px;height:68px;transform:translate(-50%,-73%)}
+#buildLab .pc-ghost{position:fixed;left:0;top:0;z-index:80;pointer-events:none;filter:drop-shadow(0 9px 8px #16395d42);width:88px;height:68px;transform:translate3d(-200px,-200px,0)}
 #buildLab #pcDialog{background:white;border:0;padding:0;border-radius:26px;margin:auto;color:var(--ink);width:min(620px,100vw - 24px);max-width:none;max-height:90svh;overflow:auto;box-shadow:0 18px 90px #0e294433;overscroll-behavior:contain}
 #buildLab #pcDialog::backdrop{background:#13314b47;backdrop-filter:blur(7px)}
 #buildLab [data-act=close]{position:absolute;right:12px;top:13px;border-radius:100%;background:#e8eef6;width:36px;height:36px;z-index:2;font-size:23px;color:#465265}

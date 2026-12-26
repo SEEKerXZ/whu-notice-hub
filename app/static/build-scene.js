@@ -48,14 +48,21 @@ function attach(i,draw){
  if(i===4&&active===0&&preview)g.globalAlpha=.12;
  draw(grade(part));g.restore();lift=0;id=prev
 }
+// Only the latest frame participates in picking. Reuse its projected
+// vertices on the next paint and keep ad-hoc pointer projections separate.
+const pointPool=[];
+let pointIndex=-1;
 function project(x,z,h=0){
  h+=lift;
  const a=x-cx,b=z-cz,q=-a*sy+b*cy, k=f*980/(980-q*sp-h*cp);
- return [ox+(a*cy+b*sy)*k,oy+(q*cp-h*sp)*k];
+ const i=pointIndex<0?-1:pointIndex++;
+ const p=i<0?[0,0]:pointPool[i]||(pointPool[i]=[0,0]);
+ p[0]=ox+(a*cy+b*sy)*k;p[1]=oy+(q*cp-h*sp)*k;
+ return p;
 }
 const dark='#0e1928',blue='#3288e6',edge='#bbccda',steel='#75899e',silver='#e0eaf2',gold='#deb365',ink='#293e53',pcb='#153652';
 function path(p,fill,line,width=.6){
- g.beginPath();g.moveTo(...p[0]);for(let i=1;i<p.length;i++)g.lineTo(...p[i]);
+ g.beginPath();g.moveTo(p[0][0],p[0][1]);for(let i=1;i<p.length;i++)g.lineTo(p[i][0],p[i][1]);
  if(fill){g.closePath();g.fillStyle=fill;g.fill()}
  if(line){g.lineWidth=width;g.strokeStyle=line;g.stroke()}
 }
@@ -75,7 +82,7 @@ function shade(col,l){
  return colorCache.get(k)
 }
 function box(x,z,w,d,h,y,col,stroke){
- const b=quad(x,z,w,d,y),t=quad(x,z,w,d,y+h);
+ const b=h>0?quad(x,z,w,d,y):null,t=quad(x,z,w,d,y+h);
  if(h>0) for(let i=0;i<4;i++){
  const j=(i+1)%4, a=t[i],r=t[j],p=b[i];
  if((r[0]-a[0])*(p[1]-a[1])-(r[1]-a[1])*(p[0]-a[0])>=0) continue;
@@ -83,10 +90,24 @@ function box(x,z,w,d,h,y,col,stroke){
  }
  face(t,col,stroke);
 }
+const circle20=Array.from({length:20},(_,i)=>[Math.cos(i*Math.PI/10),Math.sin(i*Math.PI/10)]);
 function disk(x,z,r,h,y,col){
- const rim=m=>Array.from({length:20},(_,i)=>project(x+r*Math.cos(i*Math.PI/10),z+r*Math.sin(i*Math.PI/10),m));
- const a=rim(y),b=rim(y+h);
- if(h>0) for(let i=0;i<20;i++){const j=(i+1)%20;path([a[i],a[j],b[j],b[i]],shade(col,.49))}
+ const a=h>0?new Array(20):null,b=new Array(20);
+ for(let i=0;i<20;i++){
+  const px=x+r*circle20[i][0],pz=z+r*circle20[i][1];
+  if(a)a[i]=project(px,pz,y);
+  b[i]=project(px,pz,y+h);
+ }
+ if(a){
+  // All visible sides have the same material. Fill them in one call.
+  g.beginPath();
+  for(let i=0;i<20;i++){
+   const j=(i+1)%20,s=b[i],t=b[j],u=a[i],v=a[j];
+   if((t[0]-s[0])*(u[1]-s[1])>=(t[1]-s[1])*(u[0]-s[0]))continue;
+   g.moveTo(s[0],s[1]);g.lineTo(t[0],t[1]);g.lineTo(v[0],v[1]);g.lineTo(u[0],u[1]);g.closePath();
+  }
+  g.fillStyle=shade(col,.49);g.fill();
+ }
  face(b,col,'#0b213b88');
 }
 function text(t,x,z,y,size,color,width=100){
@@ -339,8 +360,12 @@ function plumbing(){
   const pts=hosePoints(n,j),s=tubeShape(...pts),q=s.map(a=>project(...a));
   for(const [width,col] of [[8.5,'#0f202f'],[7,p.white?'#edf3fa':'#3e5064'],[3,p.white?'#becddb':'#63788a'],[1.1,p.white?'#fff':'#94a6b5']])path(q,null,col,Math.max(.7,width*f));
   if(running){
-   const m=reduce.matches?9:Math.floor(time/66)%16,k=j?16-m:m;
-   path(q.slice(k,k+5),null,beacon(p),Math.max(1,2.2*f))
+   const m=reduce.matches?9:(time/66)%16,k=j?16-m:m;
+   const sample=u=>{
+     const i=Math.floor(u),s=u-i,a=q[i],b=q[i+1]||a;
+     return [a[0]+(b[0]-a[0])*s,a[1]+(b[1]-a[1])*s];
+   };
+   path([sample(k),...q.slice(Math.floor(k)+1,Math.ceil(k+4)),sample(k+4)],null,beacon(p),Math.max(1,2.2*f))
   }
   for(let i=0;i<20;i+=2){
    const [x,y]=q[i], [xx,yy]=q[i+2],r=4*f;
@@ -461,6 +486,7 @@ function indicator(k){
 }
 function paint(){
  if(!W||!H)return;
+ pointIndex=0;
  sy=Math.sin(yaw);cy=Math.cos(yaw);sp=Math.sin(pitch);cp=Math.cos(pitch);
  f=1;ox=oy=0;lift=0;slotLabel=null;
  const n=radiator(),mid=122+70*extent,mz=n?107:152;
@@ -491,7 +517,7 @@ function paint(){
  f=zoom*Math.min((W-pad)/(maxX-minX),(H-topPad-12)/(maxY-minY));
  ox=W/2-(maxX+minX)*f*.5*(1-focus);
  oy=H/2+(topPad-12)*.5-(maxY+minY)*f*.5*(1-focus)+a[2]*f*sp*focus;
- hits=[];g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
+ hits.length=0;g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
  g.lineJoin='round';deck();
  const depth=u=>-(u.x+u.w/2)*sy+(u.z+u.d/2)*cy;
  const bodies=[...units];
@@ -532,7 +558,8 @@ function paint(){
  }
  if(active>=0&&(!build[keys[active]]||preview))indicator(active);
  if(hover>=0&&hover!==active&&!build[keys[hover]])indicator(hover);
- note(hover>=0?hover:active)
+ note(hover>=0?hover:active);
+ pointIndex=-1;
 }
 function update(next,slot,example,run){
  const now=performance.now();
@@ -550,19 +577,20 @@ function update(next,slot,example,run){
 }
 function tick(now){
  frame=0;if(!visible||document.hidden||covered())return;
- const dt=bounds(now-last,0,48);
+ const dt=last?bounds(now-last,0,48):1000/60;
  const goal=build.psu||active===5?1:0;
  const moving=Math.abs(extent-goal)>.002||Math.abs(zoom-wanted)>.002;
- const recently=installed.some(t=>now-t<680);
+ const recently=installed.some(t=>now-t<580);
  const floating=preview&&now<previewUntil;
- if(!moving&&!recently&&(running||floating)&&dt<31){pending();return}
  last=now;time=now;
  const speed=reduce.matches?1:1-Math.exp(-dt/80);
  zoom+=(wanted-zoom)*speed;extent+=(goal-extent)*speed;
  if(!moving||reduce.matches){zoom=wanted;extent=goal}
- if(running&&!reduce.matches)spin=(spin+dt*.008)%(Math.PI*2);
+ // The pump turns 23/50 as fast as the fans. Wrap at their common period.
+ if(running&&!reduce.matches)spin=(spin+dt*.008)%(Math.PI*100);
  paint();
- if(!reduce.matches&&(running||floating||moving||recently))pending()
+ if(!reduce.matches&&(running||floating||moving||recently))pending();
+ else last=0;
 }
 function pending(){if(!frame&&visible&&!document.hidden)frame=requestAnimationFrame(tick)}
 function size(){

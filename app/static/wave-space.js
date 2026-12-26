@@ -216,7 +216,15 @@ export function createSpace(canvas) {
   // Light converges inside a twisting sleeve of ruled blue glass. Each
   // filament is sampled along its depth and mapped into perspective.
   const tunnelX=new Float64Array(63), tunnelY=new Float64Array(63);
-  const theta0=new Float64Array(63), radius0=new Float64Array(63);
+  const c0=new Float64Array(63), s0=new Float64Array(63), radius0=new Float64Array(63);
+  // Cache the angular offsets shared by every ray. The group angles
+  // still move on every frame and the number of samples is unchanged.
+  const cosDelta=new Float64Array(23*63), sinDelta=new Float64Array(23*63);
+  for(let i=0;i<23*63;i++){
+    const angle=Math.floor(i/63)/22*(.47+.35*(i%63)/62);
+    cosDelta[i]=cos(angle);
+    sinDelta[i]=sin(angle);
+  }
   function tunnel(t,cx,cy) {
     const fade=1-ease(3.35,5.16,t);
     if (fade<.001) return;
@@ -239,7 +247,8 @@ export function createSpace(canvas) {
       const base=group*TAU/5+roll;
       for (let j=0;j<=62;j++) {
         const z=j/62;
-        theta0[j]=base+.98*z+.42*sin(z*5+base+t*.39);
+        const theta=base+.98*z+.42*sin(z*5+base+t*.39);
+        c0[j]=cos(theta);s0[j]=sin(theta);
         radius0[j]=131+24*sin(4*z+group*1.5+t);
       }
       for (let line=0;line<23;line+=compact?2:1) {
@@ -250,10 +259,12 @@ export function createSpace(canvas) {
         for (let j=0;j<=62;j++) {
           const z=j/62;
           const f=.11+2.7*z;
-          const theta=theta0[j]+s*(.47+.35*z);
+          const m=line*63+j;
+          const ct=c0[j]*cosDelta[m]-s0[j]*sinDelta[m];
+          const st=s0[j]*cosDelta[m]+c0[j]*sinDelta[m];
           const r=(radius0[j]+56*s*s)/f;
-          const u=cos(theta)*r*(1.11+s*.15)+tunnelX[j];
-          const v=sin(theta)*r*.86+tunnelY[j];
+          const u=ct*r*(1.11+s*.15)+tunnelX[j];
+          const v=st*r*.86+tunnelY[j];
           if (j===0) ctx.moveTo(u,v); else ctx.lineTo(u,v);
         }
         ctx.stroke();
@@ -606,7 +617,6 @@ export function createSpace(canvas) {
     for (const layer of [canvas,space,transmitted]) layer.width=layer.height=1;
   }
   function render(scene) {
-    if (!width) resize();
     // After the rear bevel clears all four corners there is no foreground
     // left. Avoid rasterising enormous off-screen glass paths at the end.
     if(scene.progress>=.955){
@@ -614,6 +624,7 @@ export function createSpace(canvas) {
       ctx.clearRect(0,0,width,height);
       return;
     }
+    if (!width) resize();
     resolution(scene);
     const free=1-ease(0,.36,scene.progress);
     portal=null;

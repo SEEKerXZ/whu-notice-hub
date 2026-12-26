@@ -2,7 +2,7 @@
 {% block title %}{{ title }} · 修远Eker的Wave{% endblock %}
 {% block styles %}
 <link rel="stylesheet" href="/static/lab-links.css?v=2">
-<link rel="stylesheet" href="/static/{{ module }}.css?v=1">
+<link rel="stylesheet" href="/static/{{ module }}.css?v={{ 1 if module == 'board' else 2 }}">
 {% endblock %}
 {% block content %}
 {% if module == 'board' %}
@@ -19,5 +19,5 @@
   <a href="/board">3D 主板解析 ›</a>
   {% endif %}
 </nav>
-<script defer src="/static/{{ module }}.js?v={{ 2 if module == 'board' else 1 }}"></script>
+<script defer src="/static/{{ module }}.js?v={{ 3 if module == 'board' else 2 }}"></script>
 {% endblock %}

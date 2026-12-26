@@ -3,9 +3,9 @@
 {% block styles %}
   <meta name="description" content="鸣潮国服 {{ tide.version }} 版本日历，查看角色武器卡池、限时活动、今日待办和星声规划。">
   <link rel="preconnect" href="https://img2-tc.tapimg.com">
-  {% for sheet in ['wuwa','wuwa-calendar','wuwa-plan'] %}<link rel="stylesheet" href="/static/{{ sheet }}.css?v=1">
+  {% for sheet in ['wuwa','wuwa-calendar','wuwa-plan'] %}<link rel="stylesheet" href="/static/{{ sheet }}.css?v={{ 1 if sheet == 'wuwa-plan' else 2 }}">
   {% endfor %}
-  {% for script in ['wuwa','wuwa-calendar','wuwa-plan'] %}<script defer src="/static/{{ script }}.js?v=1"></script>
+  {% for script in ['wuwa','wuwa-calendar','wuwa-plan'] %}<script defer src="/static/{{ script }}.js?v={{ 1 if script == 'wuwa-plan' else 2 }}"></script>
   {% endfor %}
 {% endblock %}
 {% block content %}

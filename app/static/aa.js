@@ -55,8 +55,8 @@
       zoom.textContent = enabled ? '从 0 开始' : '放大分差';
       table.querySelector('[data-origin]').textContent = start;
       table.querySelectorAll('[data-score]').forEach(bar => {
-        const width = (Number(bar.dataset.score)-start)/(ceiling-start)*100;
-        bar.style.setProperty('--w',width+'%');
+        const ratio=(Number(bar.dataset.score)-start)/(ceiling-start);
+        bar.style.setProperty('--ratio',String(Math.max(0,Math.min(1,ratio))));
       });
     });
   }

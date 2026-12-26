@@ -381,6 +381,18 @@ choices.addEventListener('pointerdown',e=>{
   touch={id:e.pointerId,b,x:e.clientX,y:e.clientY,part:lookup.get(b.dataset.id)};
   b.setPointerCapture(e.pointerId);
 });
+let dragFrame=0;
+function placeGhost(){
+  dragFrame=0;
+  if(!touch?.icon)return;
+  const {px,py,icon}=touch;
+  const ok=scene.hit(px,py)===key, match=ok?'yes':'no';
+  icon.style.transform='translate3d('+px+'px,'+py+'px,0) translate(-50%,-73%)';
+  if(stage.dataset.match!==match){
+    stage.dataset.match=match;
+    $('#pcMotion').textContent=ok?'松开装入 '+picked.short:'拖到对应的高亮位置';
+  }
+}
 choices.addEventListener('pointermove',e=>{
   if(!touch||touch.id!==e.pointerId)return;
   if(!touch.icon){
@@ -390,15 +402,13 @@ choices.addEventListener('pointermove',e=>{
     touch.icon.setAttribute('class','pc-ghost');
     root.append(touch.icon);
   }
-  touch.icon.style.left=e.clientX+'px';
-  touch.icon.style.top=e.clientY+'px';
-  const ok=scene.hit(e.clientX,e.clientY)===key;
-  stage.dataset.match=ok?'yes':'no';
-  $('#pcMotion').textContent=ok?'松开装入 '+picked.short:'拖到对应的高亮位置';
+  touch.px=e.clientX;touch.py=e.clientY;
+  if(!dragFrame)dragFrame=requestAnimationFrame(placeGhost);
 });
 function drop(e){
   if(!touch||touch.id!==e.pointerId)return;
   const t=touch;
+  if(dragFrame){cancelAnimationFrame(dragFrame);dragFrame=0;}
   touch=null;
   if(!t.icon)return;
   t.icon.remove();

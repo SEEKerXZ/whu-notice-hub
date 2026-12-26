@@ -39,7 +39,7 @@
 .aa-setting {display:block;color:var(--muted);font-size:.81rem;margin-top:3px;font-weight:400}
 .aa-score {font-size:1.35rem;letter-spacing:-.03em;font-weight:625}
 .aa .lb-track {margin:0;height:9px;background:#efeff2}
-.aa .lb-fill {background:linear-gradient(90deg,#73757c,#4a4c53)}
+.aa .lb-fill {width:100%;transform-origin:left;transform:scaleX(var(--ratio,1));transition:transform .28s ease;background:linear-gradient(90deg,#73757c,#4a4c53)}
 .aa tbody tr:first-child .lb-fill {background:var(--ink)}
 .aa-foot,.aa-empty {color:var(--muted);font-size:.88rem;padding-top:24px}
 .aa-empty {text-align:center;padding-block:64px;border-bottom:1px solid var(--line)}

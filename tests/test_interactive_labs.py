@@ -35,7 +35,7 @@ def test_interactive_modules(client):
         assert 'href="/#explore"' in html and 'id="journey"' not in html
         assert f'/static/{other}.js' not in html
         for ext in ['js','css']:
-            version = 2 if (name, ext) == ('board', 'js') else 1
+            version = 2 if name == 'ai-lab' else (3 if ext == 'js' else 1)
             file = f'/static/{name}.{ext}?v={version}'
             assert file in html
             asset = client.get(file)

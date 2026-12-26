@@ -39,7 +39,7 @@ function activate() {
     const selected = () => links.find(el => nav
       ? (el.hasAttribute('aria-current') || el.parentElement.hasAttribute('data-current'))
       : (tabs && el.classList.contains('active')));
-    let last;
+    let last, trackingFrame=0, resizeFrame=0, shineFrame=0, shineTarget=null, pointerX=0;
     function follow(el, force = false) {
       if (signal.aborted || (last === el && !force)) return;
       last = el;
@@ -62,14 +62,17 @@ function activate() {
       else {
         if (!sheet.classList.contains('visible')) {
           sheet.classList.remove('tracking');
-          void sheet.offsetWidth;
-          sheet.classList.add('tracking');
+          cancelAnimationFrame(trackingFrame);
+          trackingFrame=requestAnimationFrame(()=>{
+            trackingFrame=requestAnimationFrame(()=>{
+              if(!signal.aborted)sheet.classList.add('tracking');
+            });
+          });
         }
         sheet.classList.add('visible');
         if (!force) {
-          sheet.classList.remove('glint');
-          void sheet.offsetWidth;
           sheet.classList.add('glint');
+          sheet.classList.toggle('glint-alt');
         }
       }
     }
@@ -78,8 +81,14 @@ function activate() {
       on(el, 'pointerenter', () => follow(el));
       on(el, 'focus', () => follow(el));
       on(el, 'pointermove', event => {
-        const r = el.getBoundingClientRect();
-        variable(sheet, 'shine', clamp((event.clientX - r.left) / r.width, 0, 1) * 100 + '%');
+        pointerX=event.clientX;
+        shineTarget=el;
+        if(!shineFrame)shineFrame=requestAnimationFrame(()=>{
+          shineFrame=0;
+          if(signal.aborted || shineTarget!==last)return;
+          const r=shineTarget.getBoundingClientRect();
+          if(r.width)variable(sheet,'shine',clamp((pointerX-r.left)/r.width,0,1)*100+'%');
+        });
       }, {passive:true});
     }
     on(group, 'pointerleave', reset);
@@ -88,10 +97,12 @@ function activate() {
     on(window, 'pageshow', reset);
     const watcher = new ResizeObserver(() => {
       // During a window resize, keep the highlight fixed to the target text.
-      sheet.style.transition = 'none';
       follow(last || selected(),true);
-      void sheet.offsetWidth;
-      sheet.style.removeProperty('transition');
+      sheet.style.transition = 'none';
+      cancelAnimationFrame(resizeFrame);
+      resizeFrame=requestAnimationFrame(()=>{
+        if(!signal.aborted)sheet.style.removeProperty('transition');
+      });
     });
     watcher.observe(group);
     links.forEach(el => watcher.observe(el));
@@ -99,6 +110,9 @@ function activate() {
     reset();
     dispose(() => {
       watcher.disconnect();
+      cancelAnimationFrame(trackingFrame);
+      cancelAnimationFrame(resizeFrame);
+      cancelAnimationFrame(shineFrame);
       group.classList.remove('glass-ready','moving-tabs');
       if (!tabs) sheet.remove();
       else sheet.removeAttribute('style');
@@ -110,15 +124,16 @@ function activate() {
 
   const reflective = '.shortcuts,.aa-search,.search,.submit,.tile,.chapters .chapter,.month,.btn,.rtab,.scale-toggle';
   $$(reflective).forEach(el => {
-    let frame = 0;
+    let frame = 0, x = 0, y = 0;
     on(el, 'pointermove', e => {
+      x=e.clientX;y=e.clientY;
       if (frame) return;
       frame = requestAnimationFrame(() => {
         frame = 0;
         if (signal.aborted) return;
         const rect = el.getBoundingClientRect();
-        variable(el,'spot-x',px(e.clientX - rect.left));
-        variable(el,'spot-y',px(e.clientY - rect.top));
+        variable(el,'spot-x',px(x - rect.left));
+        variable(el,'spot-y',px(y - rect.top));
       });
     },{passive:true});
     dispose(() => {
@@ -141,6 +156,7 @@ function activate() {
     const el = e.target.closest('.shortcut,.chapter,.month,.tile,.tab,.rtab,.btn,.icon-btn,.desktop-nav>a,.nav-group summary,.submit,.scale-toggle,.faq-item summary,.filters summary,.volume-nav>a,.explore-wave,.intro-choice');
     if (!el || el.closest('dialog')) return;
     const box = el.getBoundingClientRect();
+    const radius=el.closest('.desktop-nav')?'35px':getComputedStyle(el).borderRadius;
     el.classList.add('ink-hit');
     setTimeout(() => el.classList.remove('ink-hit'),450);
     const tap = layer('glass-tap',560);
@@ -149,7 +165,7 @@ function activate() {
     variable(tap,'cx',px(x));
     variable(tap,'cy',px(y));
     variable(tap,'size',px(2 * Math.hypot(Math.max(box.width-x,x),Math.max(box.height-y,y))));
-    variable(tap,'round',el.closest('.desktop-nav') ? '35px' : getComputedStyle(el).borderRadius);
+    variable(tap,'round',radius);
   }, {passive:true});
 
   function volumeSelected() {
@@ -228,13 +244,25 @@ function glassWave(image, on, dispose) {
   let over = false, held = false, pressure = 0, elapsed = 0;
   let rx, ry;
 
-  function segment(ax,ay,bx,by,cx,cy,dx,dy) {
-    if (dx < x - rx || ax > x + rx) {
+  // Only subdivide sections of the cubic under the glass lens.
+  // Outside it the native cubic is exact and needs no JS point sampling.
+  function segment(ax,ay,bx,by,cx,cy,dx,dy,n=80) {
+    const ux=Math.max(0,x-Math.max(ax,bx,cx,dx),Math.min(ax,bx,cx,dx)-x)/rx;
+    const uy=Math.max(0,y-Math.max(ay,by,cy,dy),Math.min(ay,by,cy,dy)-y)/ry;
+    if(ux*ux+uy*uy>=1) {
       ctx.bezierCurveTo(bx,by,cx,cy,dx,dy);
       return;
     }
-    for (let i = 1; i <= 80; i++) {
-      const u = i / 80, v = 1-u, a = v*v*v, b = 3*v*v*u, c = 3*v*u*u, d = u*u*u;
+    if(n>10) {
+      const ex=(ax+bx)*.5,ey=(ay+by)*.5,fx=(bx+cx)*.5,fy=(by+cy)*.5,
+        gx=(cx+dx)*.5,gy=(cy+dy)*.5,hx=(ex+fx)*.5,hy=(ey+fy)*.5,
+        jx=(fx+gx)*.5,jy=(fy+gy)*.5,mx=(hx+jx)*.5,my=(hy+jy)*.5;
+      segment(ax,ay,ex,ey,hx,hy,mx,my,n/2);
+      segment(mx,my,jx,jy,gx,gy,dx,dy,n/2);
+      return;
+    }
+    for (let i = 1; i <= n; i++) {
+      const u = i / n, v = 1-u, a = v*v*v, b = 3*v*v*u, c = 3*v*u*u, d = u*u*u;
       const sx = a*ax + b*bx + c*cx + d*dx, sy = a*ay + b*by + c*cy + d*dy;
       const cx0 = (sx-x)/rx, cy0 = (sy-y)/ry, r = cx0*cx0 + cy0*cy0;
       if (r >= 1) ctx.lineTo(sx,sy);
@@ -346,7 +374,7 @@ function glassWave(image, on, dispose) {
       (over && Math.abs(x-tx)+Math.abs(y-ty) > .2) || Math.abs(pressure-Number(held)) > .01;
     if (!active && now >= until) return;
     frame = requestAnimationFrame(tick);
-    if (now-prev < (active ? 14 : 39)) return;
+    if (!active && now-prev<32) return;
     const dt = Math.min((now-prev)*.001,.05);
     prev = now;
     elapsed += dt;

@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block title %}AI Benchmark · AA 智能指数 · 修远Eker的Wave{% endblock %}
-{% block styles %}<link rel="stylesheet" href="/static/aa.css?v=1">{% endblock %}
+{% block styles %}<link rel="stylesheet" href="/static/aa.css?v=2">{% endblock %}
 {% block content %}
 <section class="aa" aria-labelledby="boardTitle">
   <div class="page-top aa-top">
@@ -44,7 +44,7 @@
         </a>
       </th>
       <td class="aa-plot">
-        <div class="lb-track" aria-hidden="true"><i class="lb-fill" data-score="{{ item.score }}" style="--w:{{ (item.score / ceiling * 100)|round(3) }}%"></i></div>
+        <div class="lb-track" aria-hidden="true"><i class="lb-fill" data-score="{{ item.score }}" style="--ratio:{{ (item.score / ceiling)|round(5) }}"></i></div>
       </td>
       <td class="aa-score">{{ item.score }}</td>
     </tr>
@@ -52,7 +52,7 @@
     </tbody>
   </table>
   <div class="aa-empty" hidden>没有符合条件的模型。<button type="button">清除筛选</button></div>
-  <script defer src="/static/aa.js?v=1"></script>
+  <script defer src="/static/aa.js?v=2"></script>
   {% else %}
   <p class="aa-empty">暂时无法载入快照，请查看上方的 AA 官方榜单。</p>
   {% endif %}
