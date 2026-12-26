@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}{{ chapter.label }} · {{ chapter.title }} · 《{{ novel.title }}》{% endblock %}
+{% block content %}
+<div class="crumbs"><a href="/novel">《{{ novel.title }}》</a><span>›</span><a href="/novel#volume-{{ chapter.volume }}">{{ chapter.volume_label }}</a><span>›</span><span>{{ chapter.label }}</span></div>
+<article class="sheet novel-sheet">
+  <div class="top"><span>{{ chapter.volume_label }}</span><span>·</span><span>{{ chapter.label }}</span><span>·</span><span>{{ chapter.characters }} 字</span></div>
+  <h1>{{ chapter.title }}</h1>
+  <div class="novel-reading">
+    {% for paragraph in chapter.paragraphs %}
+    <p>{{ paragraph }}</p>
+    {% endfor %}
+  </div>
+</article>
+<nav class="pn" aria-label="章节导航">
+  {% if chapter.previous %}
+  <a href="/novel/{{ chapter.previous.number }}"><span class="k">上一章{% if chapter.previous.volume != chapter.volume %} · {{ chapter.previous.volume_label }}{% endif %}</span>{{ chapter.previous.label }} · {{ chapter.previous.title }}</a>
+  {% else %}
+  <span><span class="k">上一章</span>已是第一章</span>
+  {% endif %}
+  {% if chapter.next %}
+  <a href="/novel/{{ chapter.next.number }}"><span class="k">下一章{% if chapter.next.volume != chapter.volume %} · {{ chapter.next.volume_label }}{% endif %}</span>{{ chapter.next.label }} · {{ chapter.next.title }}</a>
+  {% else %}
+  <span><span class="k">下一章</span>全书完</span>
+  {% endif %}
+</nav>
+<p><a href="/novel#volume-{{ chapter.volume }}">← 返回《{{ novel.title }}》章节目录</a></p>
+{% endblock %}

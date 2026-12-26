@@ -16,10 +16,11 @@ from xml.sax.saxutils import escape
 from fastapi import FastAPI, Request
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, Response
 from fastapi.templating import Jinja2Templates
+from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from . import config  # noqa: F401  加载 .env
-from . import db, portal, projects
+from . import db, novel, portal, projects, ratings, socs
 from .faq import FAQ
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -100,9 +101,19 @@ templates.env.filters["tag_class"] = _tag_class
 from .changelog import CHANGELOG as _CHANGELOG  # noqa: E402
 templates.env.globals["latest_version"] = _CHANGELOG[0]["version"]
 templates.env.globals["update_notes"] = _CHANGELOG[0]["changes"]
+templates.env.globals["icp_number"] = os.getenv("ICP_NUMBER", "").strip()
+templates.env.globals["police_number"] = os.getenv("POLICE_NUMBER", "").strip()
+templates.env.globals["icp_site_name"] = os.getenv("ICP_SITE_NAME", "").strip()
 
 app = FastAPI(title="修远Eker的Wave", version="0.1.0",
               description="个人自用的武大通知整理小站")
+app.mount("/static", StaticFiles(directory=str(BASE_DIR / "static")), name="static")
+
+
+@app.get("/favicon.ico", include_in_schema=False)
+def favicon():
+    return RedirectResponse("/static/favicon.ico", status_code=307)
+
 
 RATE_LIMIT_PER_MINUTE = int(os.getenv("RATE_LIMIT_PER_MINUTE", "120"))
 _hits: dict[str, list[float]] = defaultdict(list)
@@ -285,7 +296,7 @@ def _list_response(request: Request, *, page_title: str, base_path: str,
 # ---------------------------------------------------------------------------
 @app.get("/", response_class=HTMLResponse)
 def portal_home(request: Request):
-    """首页门户：视频推荐 / 通知 / 项目分享 / 便捷工具。"""
+    """首页门户：通知、视频、项目、工具与 Benchmark。"""
     conn = _conn()
     try:
         total = db.count_notices(conn)
@@ -302,6 +313,9 @@ def portal_home(request: Request):
         "projects": data["projects"],
         "tools": data["tools"],
         "faq": FAQ,
+        "rating_count": ratings.count_all(),
+        "soc_count": socs.count_all(),
+        "novel_count": novel.count_all(),
     })
 
 
@@ -392,6 +406,93 @@ def tools_page(request: Request):
         conn.close()
     return templates.TemplateResponse(request, "tools.html", {
         "tools": data["tools"], "total": total,
+    })
+
+
+@app.get("/benchmark", response_class=HTMLResponse)
+@app.get("/ratings", response_class=HTMLResponse)
+def ratings_page(request: Request, mode: str = "weighted"):
+    """AI 测评评分：算入时间权重 / 不算入时间权重。"""
+    data = ratings.load()
+    mode = "plain" if mode == "plain" else "weighted"
+    items = data[mode]
+
+    categories = []
+    if items:
+        order = list(items[0].get("categories", {}).keys())
+        for cat in order:
+            rows = []
+            for idx, entry in enumerate(items):
+                score = entry.get("categories", {}).get(cat)
+                if score is None:
+                    continue
+                rows.append({"name": entry["name"], "provider": entry.get("provider", ""), "region": entry.get("region", ""), "score": score, "mi": idx})
+            if cat == "审美":
+                for ref in data.get("reference", []):
+                    rows.append({
+                        "name": ref["name"], "provider": ref["provider"],
+                        "region": ref["region"], "score": ref["score"],
+                        "mi": len(items), "ref": True,
+                    })
+            if not rows:
+                continue
+            rows.sort(key=lambda x: x["score"], reverse=True)
+            categories.append({
+                "name": cat,
+                "count": ratings.CATEGORY_COUNTS.get(cat, 0),
+                "rows": rows,
+            })
+
+    arena = ratings.load_arena()
+
+    return templates.TemplateResponse(request, "ratings.html", {
+        "mode": mode,
+        "arena": arena,
+        "items": items,
+        "stats": ratings.stats(items),
+        "weighted_count": len(data["weighted"]),
+        "plain_count": len(data["plain"]),
+        "categories": categories,
+    })
+
+
+@app.get("/soc", response_class=HTMLResponse)
+def soc_page(request: Request):
+    """手机芯片榜单目录。"""
+    boards = socs.boards()
+    return templates.TemplateResponse(request, "socs.html", {
+        "current_boards": [board for board in boards if board["kind"] == "current"],
+        "legacy_boards": [board for board in boards if board["kind"] == "legacy"],
+        "total_count": socs.count_all(),
+    })
+
+
+@app.get("/soc/{board_key}", response_class=HTMLResponse)
+def soc_board_page(request: Request, board_key: str):
+    """单个手机芯片榜单。"""
+    board = next((item for item in socs.boards() if item["key"] == board_key), None)
+    if board is None:
+        return templates.TemplateResponse(request, "404.html",
+                                          {"path": request.url.path}, status_code=404)
+    return templates.TemplateResponse(request, "soc_board.html", {"board": board})
+
+
+@app.get("/novel", response_class=HTMLResponse)
+def novel_page(request: Request):
+    """《豪宇修仙传》分卷章节目录。"""
+    return templates.TemplateResponse(request, "novel.html", {"novel": novel.load()})
+
+
+@app.get("/novel/{number}", response_class=HTMLResponse)
+def novel_chapter_page(request: Request, number: int):
+    """小说逐章阅读与上下章导航。"""
+    item = novel.chapter(number)
+    if item is None:
+        return templates.TemplateResponse(request, "404.html",
+                                          {"path": request.url.path}, status_code=404)
+    return templates.TemplateResponse(request, "novel_chapter.html", {
+        "novel": novel.load(),
+        "chapter": item,
     })
 
 

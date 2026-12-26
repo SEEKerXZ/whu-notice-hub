@@ -1,0 +1,92 @@
+# 手机芯片公开跑分快照；分数均为相对骁龙 865 = 100，不是百分比。
+# 数据来源：SOCPK 极客湾芯片数据库公开页面/API；本站未复现实测，非实时同步。
+updated: 2026-12-13
+source:
+  name: SOCPK · 极客湾芯片数据库
+  url: https://socpk.com/
+versions:
+  overall: 5b54ea1add7f
+  cpu: 189a6ed584f1
+  gpu: 66049bbaa73c
+  efficiency: c517f38e36fe
+
+chips:
+  - name: 骁龙 8 Elite Gen5
+    provider: 高通
+    scores: {overall: 392.9, cpu: 299.4, gpu: 611.0, efficiency: null}
+  - name: 天玑 9500
+    provider: 联发科
+    scores: {overall: 383.7, cpu: 267.5, gpu: 654.8, efficiency: null}
+  - name: A19 Pro
+    provider: 苹果
+    scores: {overall: 372.5, cpu: 296.2, gpu: 587.3, efficiency: null}
+  - name: A19
+    provider: 苹果
+    scores: {overall: 333.1, cpu: 278.0, gpu: 496.7, efficiency: null}
+  - name: 骁龙 8 Elite
+    provider: 高通
+    scores: {overall: 321.3, cpu: 249.4, gpu: 489.2, efficiency: 166.1}
+  - name: 玄戒 O1
+    provider: 小米
+    scores: {overall: 311.2, cpu: 236.9, gpu: 484.7, efficiency: 171.5}
+  - name: 天玑 9400
+    provider: 联发科
+    scores: {overall: 310.2, cpu: 228.2, gpu: 501.5, efficiency: 162.8}
+  - name: 骁龙 8 Gen5
+    provider: 高通
+    scores: {overall: 305.9, cpu: 240.3, gpu: 458.9, efficiency: null}
+  - name: A18 Pro
+    provider: 苹果
+    scores: {overall: 289.9, cpu: 241.3, gpu: 403.2, efficiency: null}
+  - name: 天玑 9300
+    provider: 联发科
+    scores: {overall: 278.9, cpu: 204.5, gpu: 452.5, efficiency: null}
+  - name: A18
+    provider: 苹果
+    scores: {overall: 272.3, cpu: 232.9, gpu: 364.2, efficiency: null}
+  - name: 骁龙 8 Gen3
+    provider: 高通
+    scores: {overall: 264.7, cpu: 196.1, gpu: 424.7, efficiency: 138.3}
+  - name: A17 Pro
+    provider: 苹果
+    scores: {overall: 242.8, cpu: 202.6, gpu: 336.6, efficiency: 149.9}
+  - name: Exynos 2400
+    provider: 三星
+    scores: {overall: 224.5, cpu: 186.6, gpu: 312.9, efficiency: 112.0}
+  - name: 天玑 8400-MAX
+    provider: 联发科
+    scores: {overall: 219.9, cpu: 172.8, gpu: 329.7, efficiency: 152.5}
+  - name: 骁龙 8 Gen2
+    provider: 高通
+    scores: {overall: 205.7, cpu: 158.7, gpu: 315.5, efficiency: 123.2}
+  - name: A16
+    provider: 苹果
+    scores: {overall: 201.1, cpu: 174.6, gpu: 262.9, efficiency: null}
+  - name: 天玑 9200+
+    provider: 联发科
+    scores: {overall: 199.3, cpu: 146.8, gpu: 321.8, efficiency: 121.4}
+  - name: 天玑 9200
+    provider: 联发科
+    scores: {overall: 187.0, cpu: 139.9, gpu: 296.8, efficiency: null}
+  - name: 骁龙 8s Gen3
+    provider: 高通
+    scores: {overall: 180.6, cpu: 148.4, gpu: 255.8, efficiency: 119.9}
+  - name: 骁龙 7+ Gen3
+    provider: 高通
+    scores: {overall: 179.0, cpu: 146.2, gpu: 255.5, efficiency: 129.2}
+  - name: 天玑 8300 Ultra
+    provider: 联发科
+    scores: {overall: 175.4, cpu: 137.4, gpu: 264.2, efficiency: 114.6}
+  - name: 麒麟 9020
+    provider: 华为
+    scores: {overall: 145.4, cpu: 142.0, gpu: 153.2, efficiency: null}
+  - name: Tensor G4
+    provider: 谷歌
+    scores: {overall: 144.1, cpu: 123.1, gpu: 193.2, efficiency: 103.1}
+  - name: 麒麟 9010
+    provider: 华为
+    scores: {overall: 130.5, cpu: 126.5, gpu: 139.9, efficiency: null}
+  - name: 骁龙 865
+    provider: 高通
+    note: 基准型号
+    scores: {overall: 100.0, cpu: 100.0, gpu: 100.0, efficiency: 100.0}

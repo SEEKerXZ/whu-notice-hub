@@ -32,13 +32,15 @@ def test_summary_length():
 
 
 def test_enrich_fields():
+    from datetime import date as _date, timedelta
+    deadline_day = _date.today() + timedelta(days=5)
     out = score.enrich(
         "计算机学院2026年第三批次博士入学综合考核工作通知",
-        "请于2026年12月1日前提交纸质材料，逾期不再受理。",
+        f"请于{deadline_day.isoformat()}前提交纸质材料，逾期不再受理。",
         "2026-11-20", 85,
     )
     assert out["category"] == "招生"
-    assert out["deadline"] == date(2026, 12, 1)
+    assert out["deadline"] == deadline_day
     assert out["importance"] > 70
     assert isinstance(out["audience"], list)
 

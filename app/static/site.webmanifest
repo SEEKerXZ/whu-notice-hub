@@ -1,0 +1,12 @@
+{
+  "name": "修远Eker的Wave",
+  "short_name": "Wave",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#faf7ef",
+  "theme_color": "#24006e",
+  "icons": [
+    {"src": "/static/favicon-192x192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "/static/favicon-512x512.png", "sizes": "512x512", "type": "image/png"}
+  ]
+}

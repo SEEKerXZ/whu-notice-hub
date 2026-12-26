@@ -164,8 +164,8 @@ def test_changelog_page(client):
 def test_update_modal_present(client):
     html = client.get("/").text
     assert 'id="updateModal"' in html
-    assert "版本 v2.0.0" in html
-    assert "整站视觉与交互" in html
+    assert "版本 v2.6.0" in html
+    assert "全五卷 100 章" in html
 
 
 def test_search_redirect(client):
@@ -237,3 +237,26 @@ def test_no_auth_when_not_configured(client, monkeypatch):
     monkeypatch.delenv("WEB_USER", raising=False)
     monkeypatch.delenv("WEB_PASSWORD", raising=False)
     assert client.get("/").status_code == 200
+
+
+def test_favicon_links(client):
+    html = client.get("/").text
+    assert 'href="/static/favicon.ico"' in html
+    assert 'href="/static/favicon-32x32.png"' in html
+    assert 'href="/static/apple-touch-icon.png"' in html
+    assert 'href="/static/site.webmanifest"' in html
+
+
+def test_favicon_assets(client):
+    for name in ("favicon-32x32.png", "favicon-192x192.png",
+                 "favicon-512x512.png", "apple-touch-icon.png"):
+        resp = client.get("/static/" + name)
+        assert resp.status_code == 200
+        assert resp.headers["content-type"] == "image/png"
+        assert resp.content.startswith(b"\x89PNG\r\n\x1a\n")
+    ico = client.get("/favicon.ico")
+    assert ico.status_code == 200
+    assert ico.content.startswith(b"\x00\x00\x01\x00")
+    manifest = client.get("/static/site.webmanifest").json()
+    assert len(manifest["icons"]) == 2
+    assert manifest["theme_color"] == "#24006e"

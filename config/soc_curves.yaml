@@ -1,0 +1,104 @@
+# 现行手机芯片能效曲线 5W 快照；线性插值，不外推。
+updated: 2026-12-13
+source:
+  name: SOCPK · 极客湾芯片数据库
+  url: https://socpk.com/
+versions:
+  spec26: 8f33510218aa
+  gb6: 3f1e4ec9a19f
+  snl: 96754ea9820b
+metrics:
+  spec26:
+    title: SPEC26 单核 @ 5W
+    source_url: https://socpk.com/chart/mobile-soc-spec26
+    description: 每款芯片选取超大核或大核的 INT 曲线，读取 5W 主板功耗对应分数。
+    rows:
+      - {name: "A20 Pro", provider: "苹果", score: 6.8}
+      - {name: "A19 Pro", provider: "苹果", score: 6.3}
+      - {name: "天玑 9600 Pro", provider: "联发科", score: 6.1}
+      - {name: "骁龙 8 Elite Gen5", provider: "高通", score: 5.9}
+      - {name: "A18 Pro", provider: "苹果", score: 5.9}
+      - {name: "A17 Pro", provider: "苹果", score: 5.8}
+      - {name: "玄戒 O3 (LPD6)", provider: "小米", score: 5.7}
+      - {name: "玄戒 O3 (LPD5X)", provider: "小米", score: 5.6}
+      - {name: "天玑 9500", provider: "联发科", score: 5.6}
+      - {name: "骁龙 8 Elite", provider: "高通", score: 5.6}
+      - {name: "骁龙 8 Elite Extreme Gen 6", provider: "高通", score: 5.5}
+      - {name: "玄戒 O1", provider: "小米", score: 5.5}
+      - {name: "天玑 9400", provider: "联发科", score: 5.3}
+      - {name: "Tensor G6", provider: "谷歌", score: 5.0}
+      - {name: "骁龙 8 Gen3", provider: "高通", score: 4.6}
+  gb6:
+    title: Geekbench 6 多核 @ 5W
+    source_url: https://socpk.com/chart/mobile-soc-efficiency-gb7
+    description: 读取 GB6 多核曲线在 5W 主板功耗处的分数，未覆盖 5W 的型号不收录。
+    rows:
+      - {name: "玄戒 O3 (LPD6)", provider: "小米", score: 8904.5}
+      - {name: "玄戒 O3 (LPD5X)", provider: "小米", score: 8297.3}
+      - {name: "Exynos 2600", provider: "三星", score: 7982.4}
+      - {name: "天玑 9600 Pro", provider: "联发科", score: 7819.4}
+      - {name: "骁龙 8 Elite Gen5", provider: "高通", score: 7538.7}
+      - {name: "天玑 9500", provider: "联发科", score: 7499.5}
+      - {name: "骁龙 8 Elite Extreme Gen 6", provider: "高通", score: 7350.3}
+      - {name: "玄戒 O1", provider: "小米", score: 7253.0}
+      - {name: "A20 Pro", provider: "苹果", score: 7010.4}
+      - {name: "骁龙 8 Elite", provider: "高通", score: 6984.3}
+      - {name: "天玑 9400+", provider: "联发科", score: 6489.7}
+      - {name: "骁龙 8 Gen5", provider: "高通", score: 6467.0}
+      - {name: "A19 Pro", provider: "苹果", score: 6355.0}
+      - {name: "A19", provider: "苹果", score: 6152.7}
+      - {name: "Tensor G6", provider: "谷歌", score: 6099.2}
+      - {name: "A18", provider: "苹果", score: 6069.4}
+      - {name: "A18 Pro", provider: "苹果", score: 5894.8}
+      - {name: "天玑 9300+", provider: "联发科", score: 5864.3}
+      - {name: "骁龙 8s Gen4", provider: "高通", score: 5777.5}
+      - {name: "骁龙 8 Gen3", provider: "高通", score: 5713.9}
+      - {name: "Tensor G5", provider: "谷歌", score: 5658.3}
+      - {name: "A17 Pro", provider: "苹果", score: 5584.0}
+      - {name: "麒麟 9030 Pro", provider: "华为", score: 5439.0}
+      - {name: "A16 Bionic", provider: "苹果", score: 5354.9}
+      - {name: "A15 Bionic", provider: "苹果", score: 5282.3}
+      - {name: "骁龙 8 Gen2", provider: "高通", score: 5079.1}
+      - {name: "骁龙 8s Gen3", provider: "高通", score: 4643.0}
+      - {name: "天玑 9200+", provider: "联发科", score: 4561.8}
+      - {name: "骁龙 8+ Gen1", provider: "高通", score: 4534.8}
+      - {name: "Tensor G4", provider: "谷歌", score: 4064.5}
+      - {name: "Tensor G3", provider: "谷歌", score: 3918.2}
+      - {name: "骁龙 8 Gen1", provider: "高通", score: 3837.8}
+      - {name: "骁龙 888", provider: "高通", score: 3687.1}
+  snl:
+    title: 3DMark SNL @ 5W
+    source_url: https://socpk.com/chart/mobile-soc-efficiency-snl
+    description: 读取 3DMark Steel Nomad Light 曲线在 5W 主板功耗处的分数，未覆盖 5W 的型号不收录。
+    rows:
+      - {name: "玄戒 O3 (LPD6)", provider: "小米", score: 2730.1}
+      - {name: "A20 Pro", provider: "苹果", score: 2645.5}
+      - {name: "天玑 9600 Pro", provider: "联发科", score: 2492.3}
+      - {name: "玄戒 O3 (LPD5X)", provider: "小米", score: 2483.5}
+      - {name: "骁龙 8 Elite Extreme Gen 6", provider: "高通", score: 2246.6}
+      - {name: "天玑 9500", provider: "联发科", score: 2196.8}
+      - {name: "Exynos 2600", provider: "三星", score: 2094.2}
+      - {name: "A19 Pro", provider: "苹果", score: 2064.5}
+      - {name: "骁龙 8 Elite Gen5", provider: "高通", score: 1977.6}
+      - {name: "A19", provider: "苹果", score: 1914.5}
+      - {name: "骁龙 8 Elite", provider: "高通", score: 1834.5}
+      - {name: "天玑 9400+", provider: "联发科", score: 1772.0}
+      - {name: "A18", provider: "苹果", score: 1616.1}
+      - {name: "骁龙 8 Gen5", provider: "高通", score: 1568.7}
+      - {name: "玄戒 O1", provider: "小米", score: 1541.7}
+      - {name: "A18 Pro", provider: "苹果", score: 1528.5}
+      - {name: "A17 Pro", provider: "苹果", score: 1502.4}
+      - {name: "骁龙 8 Gen3", provider: "高通", score: 1368.0}
+      - {name: "天玑 9300+", provider: "联发科", score: 1314.3}
+      - {name: "天玑 9200+", provider: "联发科", score: 1133.1}
+      - {name: "麒麟 9050 Pro", provider: "华为", score: 1125.7}
+      - {name: "Tensor G6", provider: "谷歌", score: 1095.3}
+      - {name: "Tensor G5", provider: "谷歌", score: 1026.3}
+      - {name: "Tensor G4", provider: "谷歌", score: 947.3}
+      - {name: "骁龙 8+ Gen1", provider: "高通", score: 870.3}
+      - {name: "骁龙 8s Gen3", provider: "高通", score: 848.6}
+      - {name: "麒麟 9030 Pro", provider: "华为", score: 839.3}
+      - {name: "麒麟 9030", provider: "华为", score: 786.1}
+      - {name: "骁龙 8 Gen1", provider: "高通", score: 707.9}
+      - {name: "麒麟 9020", provider: "华为", score: 560.9}
+      - {name: "骁龙 888", provider: "高通", score: 505.6}

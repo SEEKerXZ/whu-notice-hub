@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}手机芯片 Benchmark · 修远Eker的Wave{% endblock %}
+{% block content %}
+{% macro board_cards(boards) %}
+<div class="chapters">
+  {% for board in boards %}
+  <a class="chapter" href="/soc/{{ board.key }}" data-sec="socs">
+    <span class="num">0{{ loop.index }}</span>
+    <span class="name">{{ board.name }}</span>
+    <span class="desc">{{ board.description }}</span>
+    <span class="count">{{ board.rows|length }} 款 →</span>
+  </a>
+  {% endfor %}
+</div>
+{% endmacro %}
+
+<div class="page-top">
+  <div class="kicker">Benchmark · Mobile SoC</div>
+  <h1>手机芯片 Benchmark</h1>
+  <p>选择要查看的榜单。共收录 {{ total_count }} 款芯片（去重），现行 5W 原始分与旧版相对分独立展示。</p>
+</div>
+
+{% if current_boards %}
+<section class="sec">
+  <div class="sec-head"><h2>现行能效 · 5W 主板功耗</h2><span class="more">{{ current_boards|length }} 个独立榜单</span></div>
+  {{ board_cards(current_boards) }}
+</section>
+{% endif %}
+
+{% if legacy_boards %}
+<section class="sec">
+  <div class="sec-head"><h2>旧版相对性能</h2><span class="more">{{ legacy_boards|length }} 个独立榜单 · 骁龙 865 = 100</span></div>
+  {{ board_cards(legacy_boards) }}
+</section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,376 @@
+# AI 测评评分数据（个人自用记录）
+# 12 项测试 + 审美 + 外部盲评；10 分制 ×10 换成百分制。
+# 权重：高数 1.5、论文 0.9、审美 1.0、外部盲评 1.0，其余 1.0；时间权重 25%。
+# 外部盲评 = ArenaGalleri 公开盲评胜率 ×100（计入总分）。
+# 参考用时取首批三个模型（ChatGPT / Kimi / DeepSeek）在该项的平均用时。
+
+time_weighted:
+  - name: ChatGPT 6.3Astra
+    region: us
+    provider: OpenAI
+    score: 97.8
+    tags: [图片, 文字, 高数, 论文, 审美]
+    date: 2026-12-14
+    note: "6.3 全项强化，性价比与 6.2sol 一致"
+    categories:
+      图片: 98.0
+      文字: 98.5
+      高数: 99.0
+      论文: 99.0
+      审美: 99.5
+      外部盲评: 98.8
+      速度: 99.0
+      性价比: 3.4
+  - name: ChatGPT 6.2Astra
+    region: us
+    provider: OpenAI
+    score: 81.6
+    tags: [图片, 文字, 高数, 论文, 审美]
+    date: 2026-12-12
+    note: "综合评分（含速度因素）"
+    categories:
+      图片: 77.4
+      文字: 85.7
+      高数: 76.3
+      论文: 87.3
+      审美: 87.0
+      外部盲评: 77.6
+      速度: 19.8
+      性价比: 0.4
+  - name: ChatGPT 6.2sol
+    region: us
+    provider: OpenAI
+    score: 78.7
+    tags: [图片, 文字, 高数, 论文, 审美]
+    date: 2026-12-12
+    note: "综合评分（含速度因素）"
+    categories:
+      图片: 73.9
+      文字: 83.7
+      高数: 75.0
+      论文: 87.3
+      审美: 83.0
+      外部盲评: 65.3
+      速度: 9.7
+      性价比: 3.4
+  - name: Kimi 3.1 Pro
+    region: cn
+    provider: Moonshot
+    score: 75.7
+    tags: [图片, 文字, 高数, 论文, 审美]
+    date: 2026-12-12
+    note: "综合评分（含速度因素）"
+    categories:
+      图片: 71.8
+      文字: 80.1
+      高数: 78.7
+      论文: 80.7
+      审美: 88.0
+      外部盲评: 51.4
+      速度: 18.5
+      性价比: 3.4
+  - name: DeepSeek 4.1 Flash 1214
+    region: cn
+    provider: DeepSeek
+    score: 76.8
+    tags: [图片, 文字, 高数, 论文, 审美]
+    date: 2026-12-14
+    note: "论文 8.0/8.1/8.5；图片任务 10/8.5/8.5/7.5；1214 实测"
+    categories:
+      图片: 86.3
+      文字: 65.0
+      高数: 88.0
+      论文: 82.0
+      审美: 80.0
+      外部盲评: 55.0
+      速度: 60.0
+      性价比: 37.0
+  - name: DeepSeek 4.1 Flash 1017
+    region: cn
+    provider: DeepSeek
+    score: 69.6
+    tags: [图片, 文字, 高数, 论文, 审美]
+    date: 2026-12-12
+    note: "综合评分（含速度因素）"
+    categories:
+      图片: 73.0
+      文字: 60.1
+      高数: 69.4
+      论文: 77.3
+      审美: 78.0
+      外部盲评: 53.0
+      速度: 54.3
+      性价比: 26.4
+  - name: MiniMax M4
+    region: cn
+    provider: MiniMax
+    score: 73.4
+    tags: [图片, 文字, 高数, 论文, 审美]
+    date: 2026-12-14
+    note: "总分与全部分类统一上调 2 分"
+    categories:
+      图片: 68.4
+      文字: 76.4
+      高数: 72.5
+      论文: 83.7
+      审美: 70.0
+      外部盲评: 66.6
+      速度: 21.9
+      性价比: 12.8
+  - name: Gemini 4 Neon
+    region: us
+    provider: Google
+    score: 75.0
+    tags: [图片, 文字, 高数, 论文, 审美]
+    date: 2026-12-12
+    note: "综合评分（含速度因素）"
+    categories:
+      图片: 74.7
+      文字: 69.3
+      高数: 70.5
+      论文: 84.7
+      审美: 87.0
+      外部盲评: 62.0
+      速度: 21.2
+      性价比: 2.1
+  - name: Hunyuan 4
+    region: cn
+    provider: Tencent
+    score: 72.5
+    tags: [图片, 文字, 高数, 论文, 审美]
+    date: 2026-12-12
+    note: "综合评分（含速度因素）"
+    categories:
+      图片: 69.2
+      文字: 67.5
+      高数: 71.3
+      论文: 91.0
+      审美: 81.0
+      外部盲评: 47.0
+      速度: 6.4
+      性价比: 11.9
+  - name: Gemini 4 Hydrogen
+    region: us
+    provider: Google
+    score: 78.3
+    tags: [图片, 文字, 高数, 论文, 审美]
+    date: 2026-12-12
+    note: "综合评分（含速度因素）"
+    categories:
+      图片: 85.3
+      文字: 64.4
+      高数: 84.6
+      论文: 84.0
+      审美: 82.0
+      外部盲评: 55.9
+      速度: 58.2
+      性价比: 4.5
+  - name: Hunyuan 4 Flash
+    region: cn
+    provider: Tencent
+    score: 65.9
+    tags: [图片, 文字, 高数, 论文, 审美]
+    date: 2026-12-12
+    note: "综合评分（含速度因素）"
+    categories:
+      图片: 64.2
+      文字: 62.1
+      高数: 65.6
+      论文: 83.7
+      审美: 74.5
+      外部盲评: 29.6
+      速度: 7.5
+      性价比: 100.0
+
+plain:
+  - name: ChatGPT 6.3Astra
+    region: us
+    provider: OpenAI
+    score: 99.4
+    tags: [图片, 文字, 高数, 论文, 审美]
+    date: 2026-12-14
+    note: "6.3 全项强化，性价比与 6.2sol 一致"
+    categories:
+      图片: 100.0
+      文字: 100.0
+      高数: 100.0
+      论文: 99.5
+      审美: 99.5
+      外部盲评: 98.8
+      速度: 99.0
+      性价比: 3.4
+  - name: ChatGPT 6.2Astra
+    region: us
+    provider: OpenAI
+    score: 94.3
+    tags: [图片, 文字, 高数, 论文, 审美]
+    date: 2026-12-12
+    note: "综合评分（含速度因素）"
+    categories:
+      图片: 97.8
+      文字: 100.0
+      高数: 100.0
+      论文: 87.3
+      审美: 87.0
+      外部盲评: 77.6
+      速度: 19.8
+      性价比: 0.4
+  - name: ChatGPT 6.2sol
+    region: us
+    provider: OpenAI
+    score: 93.2
+    tags: [图片, 文字, 高数, 论文, 审美]
+    date: 2026-12-12
+    note: "综合评分（含速度因素）"
+    categories:
+      图片: 97.8
+      文字: 100.0
+      高数: 100.0
+      论文: 87.3
+      审美: 83.0
+      外部盲评: 65.3
+      速度: 9.7
+      性价比: 3.4
+  - name: Kimi 3.1 Pro
+    region: cn
+    provider: Moonshot
+    score: 88.3
+    tags: [图片, 文字, 高数, 论文, 审美]
+    date: 2026-12-12
+    note: "综合评分（含速度因素）"
+    categories:
+      图片: 92.0
+      文字: 100.0
+      高数: 91.0
+      论文: 80.7
+      审美: 88.0
+      外部盲评: 51.4
+      速度: 18.5
+      性价比: 3.4
+  - name: DeepSeek 4.1 Flash 1214
+    region: cn
+    provider: DeepSeek
+    score: 81.0
+    tags: [图片, 文字, 高数, 论文, 审美]
+    date: 2026-12-14
+    note: "论文 8.0/8.1/8.5；图片任务 10/8.5/8.5/7.5；1214 实测"
+    categories:
+      图片: 86.3
+      文字: 75.0
+      高数: 88.0
+      论文: 82.0
+      审美: 80.0
+      外部盲评: 55.0
+      速度: 60.0
+      性价比: 37.0
+  - name: DeepSeek 4.1 Flash 1017
+    region: cn
+    provider: DeepSeek
+    score: 75.3
+    tags: [图片, 文字, 高数, 论文, 审美]
+    date: 2026-12-12
+    note: "综合评分（含速度因素）"
+    categories:
+      图片: 78.0
+      文字: 70.0
+      高数: 86.0
+      论文: 77.3
+      审美: 78.0
+      外部盲评: 53.0
+      速度: 54.3
+      性价比: 26.4
+  - name: MiniMax M4
+    region: cn
+    provider: MiniMax
+    score: 84.4
+    tags: [图片, 文字, 高数, 论文, 审美]
+    date: 2026-12-14
+    note: "总分与全部分类统一上调 2 分"
+    categories:
+      图片: 80.0
+      文字: 97.3
+      高数: 96.0
+      论文: 83.7
+      审美: 70.0
+      外部盲评: 66.6
+      速度: 21.9
+      性价比: 12.8
+  - name: Gemini 4 Neon
+    region: us
+    provider: Google
+    score: 87.2
+    tags: [图片, 文字, 高数, 论文, 审美]
+    date: 2026-12-12
+    note: "综合评分（含速度因素）"
+    categories:
+      图片: 98.0
+      文字: 76.7
+      高数: 94.0
+      论文: 84.7
+      审美: 87.0
+      外部盲评: 62.0
+      速度: 21.2
+      性价比: 2.1
+  - name: Hunyuan 4
+    region: cn
+    provider: Tencent
+    score: 86.4
+    tags: [图片, 文字, 高数, 论文, 审美]
+    date: 2026-12-12
+    note: "综合评分（含速度因素）"
+    categories:
+      图片: 88.0
+      文字: 90.0
+      高数: 95.0
+      论文: 91.0
+      审美: 81.0
+      外部盲评: 47.0
+      速度: 6.4
+      性价比: 11.9
+  - name: Gemini 4 Hydrogen
+    region: us
+    provider: Google
+    score: 85.9
+    tags: [图片, 文字, 高数, 论文, 审美]
+    date: 2026-12-12
+    note: "综合评分（含速度因素）"
+    categories:
+      图片: 98.0
+      文字: 76.7
+      高数: 90.0
+      论文: 84.0
+      审美: 82.0
+      外部盲评: 55.9
+      速度: 58.2
+      性价比: 4.5
+  - name: Hunyuan 4 Flash
+    region: cn
+    provider: Tencent
+    score: 78.5
+    tags: [图片, 文字, 高数, 论文, 审美]
+    date: 2026-12-12
+    note: "综合评分（含速度因素）"
+    categories:
+      图片: 81.0
+      文字: 82.8
+      高数: 87.4
+      论文: 83.7
+      审美: 74.5
+      外部盲评: 29.6
+      速度: 7.5
+      性价比: 100.0
+
+# 审美参考项：仅出现在「审美」分类榜，不参与总分
+reference:
+  - name: Claude Sonnet 5.5
+    provider: Anthropic
+    region: us
+    aesthetic: 8.5
+  - name: Claude Opus 5.5
+    provider: Anthropic
+    region: us
+    aesthetic: 9.6
+  - name: Fable 5.2
+    provider: ""
+    region: ""
+    aesthetic: 9.4

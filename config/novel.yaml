@@ -1,0 +1,520 @@
+# 《豪宇修仙传》卷册与章节目录
+# 正文位于 content/novel/haoyu-xiuxian-zhuan/volume-N/chapter-NNN.txt
+title: "豪宇修仙传"
+description: "青云宗大师兄胡豪宇意外获得混元道碑，从修正一剑一式开始，与雨铮、呈宇一起踏上修行之路。"
+volumes:
+  - number: 1
+    label: "第一卷"
+    chapters:
+      - number: 1
+        label: "第一章"
+        title: "山门上挂着一个人"
+        file: "volume-1/chapter-001.txt"
+        summary: "胡豪宇采药归来，救下倒挂在山门上的雨铮，与呈宇一起修好门楼，并接下落霞谷的新任务。"
+      - number: 2
+        label: "第二章"
+        title: "古碑说他的剑法有误"
+        file: "volume-1/chapter-002.txt"
+        summary: "三人在落霞谷采药时偶遇古碑，混元道碑指出胡豪宇苦练多年的青云剑诀竟有七处可改。"
+      - number: 3
+        label: "第三章"
+        title: "一剑削了剑坪的靶"
+        file: "volume-1/chapter-003.txt"
+        summary: "胡豪宇在剑坪验证修正后的破云式，一剑削开测剑靶，随后接到宗主召见。"
+      - number: 4
+        label: "第四章"
+        title: "自动聚灵阵"
+        file: "volume-1/chapter-004.txt"
+        summary: "雨铮试验自动聚灵阵，意外牵动地下古阵，外门灵气被引走，三人被召往青云殿。"
+      - number: 5
+        label: "第五章"
+        title: "宗主问他灵气去哪了"
+        file: "volume-1/chapter-005.txt"
+        summary: "顾青衡宗主穿一身素青道袍，脚边没有灵兽，身后也没有异象，只把那份古洞图纸压在石阶上，免得被风吹走。"
+      - number: 6
+        label: "第六章"
+        title: "小师妹捡回一只鸡"
+        file: "volume-1/chapter-006.txt"
+        summary: "青石坊市开门不久，呈宇已经替宗门省下了七块灵石。"
+      - number: 7
+        label: "第七章"
+        title: "丹房最会烧火的灵宠"
+        file: "volume-1/chapter-007.txt"
+        summary: "宋长老最先扶的不是丹炉，是锅灰。"
+      - number: 8
+        label: "第八章"
+        title: "灵兽认主不认人"
+        file: "volume-1/chapter-008.txt"
+        summary: "灵兽峰的霞池比呈宇想象中还大。"
+      - number: 9
+        label: "第九章"
+        title: "坊市一块锈铁片"
+        file: "volume-1/chapter-009.txt"
+        summary: "第二次来青石坊市，呈宇带了三张单子。"
+      - number: 10
+        label: "第十章"
+        title: "半夜有人翻他的墙"
+        file: "volume-1/chapter-010.txt"
+        summary: "木匣开了一条缝，胡豪宇仍没动。"
+      - number: 11
+        label: "第十一章"
+        title: "外门大比提前了"
+        file: "volume-1/chapter-011.txt"
+        summary: "外门大比提前，最忙的不是弟子，是账房。"
+      - number: 12
+        label: "第十二章"
+        title: "大师兄只会基础剑法"
+        file: "volume-1/chapter-012.txt"
+        summary: "赵坤把厚背刀插进剑坪，刀尖入砖半寸。"
+      - number: 13
+        label: "第十三章"
+        title: "雨铮给剑靶算了命"
+        file: "volume-1/chapter-013.txt"
+        summary: "木刀迎面劈下，胡豪宇差点以为赵坤又站在面前。"
+      - number: 14
+        label: "第十四章"
+        title: "呈宇的符不要钱"
+        file: "volume-1/chapter-014.txt"
+        summary: "胡豪宇找到呈宇时，她正在给第十七个人画轻身符。"
+      - number: 15
+        label: "第十五章"
+        title: "首轮请大师兄手下留情"
+        file: "volume-1/chapter-015.txt"
+        summary: "钱通上台前，又向胡豪宇行了一礼。"
+      - number: 16
+        label: "第十六章"
+        title: "剑断了"
+        file: "volume-1/chapter-016.txt"
+        summary: "接下来的两场，胡豪宇都赢了。"
+      - number: 17
+        label: "第十七章"
+        title: "阵眼藏在擂台下面"
+        file: "volume-1/chapter-017.txt"
+        summary: "入夜后的第三组擂台已经封了。"
+      - number: 18
+        label: "第十八章"
+        title: "道碑第二解"
+        file: "volume-1/chapter-018.txt"
+        summary: "木盒里是一柄青钢剑。"
+      - number: 19
+        label: "第十九章"
+        title: "这一剑，青云开"
+        file: "volume-1/chapter-019.txt"
+        summary: "决赛用的仍是第一组擂台。"
+      - number: 20
+        label: "第二十章"
+        title: "筑基以后，麻烦更多了"
+        file: "volume-1/chapter-020.txt"
+        summary: "大比结束后的第三日，周执事终于合上了账本。"
+  - number: 2
+    label: "第二卷"
+    chapters:
+      - number: 21
+        label: "第二十一章"
+        title: "锅灰的外出证明"
+        file: "volume-2/chapter-021.txt"
+        summary: "锅灰第一次参加外出考核，就把监考官的帽子烧了。"
+      - number: 22
+        label: "第二十二章"
+        title: "三株月见草"
+        file: "volume-2/chapter-022.txt"
+        summary: "青溪城的月见草，泡在灵泉水里卖。"
+      - number: 23
+        label: "第二十三章"
+        title: "甲字第三柜"
+        file: "volume-2/chapter-023.txt"
+        summary: "甲字第三柜的柜脚，花了温守信一块灵石。"
+      - number: 24
+        label: "第二十四章"
+        title: "拍卖会不许还价"
+        file: "volume-2/chapter-024.txt"
+        summary: "万通拍卖会的第一条规矩，是不许还价。"
+      - number: 25
+        label: "第二十五章"
+        title: "胡师兄只出了一剑"
+        file: "volume-2/chapter-025.txt"
+        summary: "严宽不是一个人来的。"
+      - number: 26
+        label: "第二十六章"
+        title: "请柬上多了三个人"
+        file: "volume-2/chapter-026.txt"
+        summary: "胡豪宇把三张请柬分别压在桌上、门边和窗下。"
+      - number: 27
+        label: "第二十七章"
+        title: "进城先交进城费"
+        file: "volume-2/chapter-027.txt"
+        summary: "霞雾渡口没有城，进城费却收了三道。"
+      - number: 28
+        label: "第二十八章"
+        title: "地图是真的，路是假的"
+        file: "volume-2/chapter-028.txt"
+        summary: "落剑坪上没有剑，只有一坪被水冲圆的石头。"
+      - number: 29
+        label: "第二十九章"
+        title: "灵药园里没有灵药"
+        file: "volume-2/chapter-029.txt"
+        summary: "药园里的土还是湿的。"
+      - number: 30
+        label: "第三十章"
+        title: "剑下留蟾"
+        file: "volume-2/chapter-030.txt"
+        summary: "碧眼蟾先吐出来的是一辆药车。"
+      - number: 31
+        label: "第三十一章"
+        title: "一座会考试的洞府"
+        file: "volume-2/chapter-031.txt"
+        summary: "守碑庐的第一问，刻在门槛上。"
+      - number: 32
+        label: "第三十二章"
+        title: "道碑这次没有答案"
+        file: "volume-2/chapter-032.txt"
+        summary: "两条路，一条有剑光，一条有饭香。"
+      - number: 33
+        label: "第三十三章"
+        title: "敌人帮他开了门"
+        file: "volume-2/chapter-033.txt"
+        summary: "谷口的剑痕，每日多一道。"
+      - number: 34
+        label: "第三十四章"
+        title: "雨铮拆了半座桥"
+        file: "volume-2/chapter-034.txt"
+        summary: "干河谷尽头有一座桥，雨铮只拆了一半。"
+      - number: 35
+        label: "第三十五章"
+        title: "呈宇的符只卖一半"
+        file: "volume-2/chapter-035.txt"
+        summary: "呈宇谈生意，先卖了半张符。"
+      - number: 36
+        label: "第三十六章"
+        title: "乌擎"
+        file: "volume-2/chapter-036.txt"
+        summary: "乌擎给过胡豪宇三次机会。"
+      - number: 37
+        label: "第三十七章"
+        title: "败退三十里"
+        file: "volume-2/chapter-037.txt"
+        summary: "胡豪宇在废城里躺了十九日。"
+      - number: 38
+        label: "第三十八章"
+        title: "金丹不是这么结的"
+        file: "volume-2/chapter-038.txt"
+        summary: "灵潮第三日，有人结丹失败了。"
+      - number: 39
+        label: "第三十九章"
+        title: "这一剑借了半座城"
+        file: "volume-2/chapter-039.txt"
+        summary: "乌擎拔剑的那一刻，北门先塌了。"
+      - number: 40
+        label: "第四十章"
+        title: "东玄域都知道了"
+        file: "volume-2/chapter-040.txt"
+        summary: "胡豪宇成名后的第一件事，是赔钟楼。"
+  - number: 3
+    label: "第三卷"
+    chapters:
+      - number: 41
+        label: "第四十一章"
+        title: "回宗先对账"
+        file: "volume-3/chapter-041.txt"
+        summary: "胡豪宇回宗第一天，周执事把账算了三个时辰。"
+      - number: 42
+        label: "第四十二章"
+        title: "谣言比人先到中州"
+        file: "volume-3/chapter-042.txt"
+        summary: "《胡天帝传奇》的第十八位买家，就坐在胡豪宇对面。"
+      - number: 43
+        label: "第四十三章"
+        title: "胡天帝是谁"
+        file: "volume-3/chapter-043.txt"
+        summary: "白衣人说完，登记修士立刻站了起来。"
+      - number: 44
+        label: "第四十四章"
+        title: "第一关不许用剑"
+        file: "volume-3/chapter-044.txt"
+        summary: "问天梯的第一级台阶，会偷人的灵力。"
+      - number: 45
+        label: "第四十五章"
+        title: "雨铮给大会修阵"
+        file: "volume-3/chapter-045.txt"
+        summary: "雨铮修大会的第一处阵，没有拿工钱。"
+      - number: 46
+        label: "第四十六章"
+        title: "呈宇的传单"
+        file: "volume-3/chapter-046.txt"
+        summary: "段岳没有低头。"
+      - number: 47
+        label: "第四十七章"
+        title: "一剑未出就赢了"
+        file: "volume-3/chapter-047.txt"
+        summary: "罗定上台以后，先量了四条边线。"
+      - number: 48
+        label: "第四十八章"
+        title: "真正的天骄"
+        file: "volume-3/chapter-048.txt"
+        summary: "谢无咎选的试剑台，只有三丈宽。"
+      - number: 49
+        label: "第四十九章"
+        title: "输一场也不亏"
+        file: "volume-3/chapter-049.txt"
+        summary: "胡豪宇输给谢无咎以后，先修了七天剑。"
+      - number: 50
+        label: "第五十章"
+        title: "中州最热闹的赌局"
+        file: "volume-3/chapter-050.txt"
+        summary: "中州最大的赌坊，给锅灰单开了一局。"
+      - number: 51
+        label: "第五十一章"
+        title: "木人进了正赛"
+        file: "volume-3/chapter-051.txt"
+        summary: "木人的胸甲里，没有人，只有半把瓜子。"
+      - number: 52
+        label: "第五十二章"
+        title: "杜骁把刀收住了"
+        file: "volume-3/chapter-052.txt"
+        summary: "江照月的剑尖，准确点在青钢剑的裂纹上。"
+      - number: 53
+        label: "第五十三章"
+        title: "陆停云先来讨债"
+        file: "volume-3/chapter-053.txt"
+        summary: "陆停云在败者组遇见江照月，先赢了两招。"
+      - number: 54
+        label: "第五十四章"
+        title: "胡豪宇的第二场败仗"
+        file: "volume-3/chapter-054.txt"
+        summary: "领域落下以后，胡豪宇先动的是脚，不是剑。"
+      - number: 55
+        label: "第五十五章"
+        title: "剑弯了以后"
+        file: "volume-3/chapter-055.txt"
+        summary: "雨铮没收了剑，胡豪宇便只能在院里散步。"
+      - number: 56
+        label: "第五十六章"
+        title: "从败者组打回来"
+        file: "volume-3/chapter-056.txt"
+        summary: "江照月的第一剑慢在剑尖，快在脚下。"
+      - number: 57
+        label: "第五十七章"
+        title: "决赛前他睡了两个时辰"
+        file: "volume-3/chapter-057.txt"
+        summary: "决赛前第十日，胡豪宇结丹圆满。"
+      - number: 58
+        label: "第五十八章"
+        title: "谢无咎"
+        file: "volume-3/chapter-058.txt"
+        summary: "两人站了五息，谢无咎先出剑。"
+      - number: 59
+        label: "第五十九章"
+        title: "天下谁人不识胡"
+        file: "volume-3/chapter-059.txt"
+        summary: "胡豪宇只走一步，三层领域便各伤了他一次。"
+      - number: 60
+        label: "第六十章"
+        title: "元婴也得排队"
+        file: "volume-3/chapter-060.txt"
+        summary: "问天台闭关室外，排队的人比闭关的人还多。"
+  - number: 4
+    label: "第四卷"
+    chapters:
+      - number: 61
+        label: "第六十一章"
+        title: "元婴也要领月例"
+        file: "volume-4/chapter-061.txt"
+        summary: "胡豪宇结成元婴后回宗领的第一样东西，是一张欠费单。"
+      - number: 62
+        label: "第六十二章"
+        title: "温掌柜寄来一只柜脚"
+        file: "volume-4/chapter-062.txt"
+        summary: "温守信说的第二层，藏在柜脚一枚木钉后面。"
+      - number: 63
+        label: "第六十三章"
+        title: "道碑里有人说话"
+        file: "volume-4/chapter-063.txt"
+        summary: "道碑第一次开口，顾青衡先问了它三个问题。"
+      - number: 64
+        label: "第六十四章"
+        title: "守碑人的旧名单"
+        file: "volume-4/chapter-064.txt"
+        summary: "剑坪管事姓姜，平日里只管靶子、扫帚和弟子的考勤。"
+      - number: 65
+        label: "第六十五章"
+        title: "雨铮查出阵图来自宗内"
+        file: "volume-4/chapter-065.txt"
+        summary: "雨铮查了一夜，最后查到了自己的阵务房。"
+      - number: 66
+        label: "第六十六章"
+        title: "一座没有名字的遗迹"
+        file: "volume-4/chapter-066.txt"
+        summary: "无名庐没有屋顶，只有三块斜靠在一起的巨石。"
+      - number: 67
+        label: "第六十七章"
+        title: "遗迹里的第二个胡豪宇"
+        file: "volume-4/chapter-067.txt"
+        summary: "墙上的胡豪宇先出了一剑。"
+      - number: 68
+        label: "第六十八章"
+        title: "道碑不是钥匙"
+        file: "volume-4/chapter-068.txt"
+        summary: "胡豪宇站在铜门前，眉心的道碑第一次主动发热。"
+      - number: 69
+        label: "第六十九章"
+        title: "归墟殿"
+        file: "volume-4/chapter-069.txt"
+        summary: "商陆没有立刻动手。"
+      - number: 70
+        label: "第七十章"
+        title: "把传承让出去"
+        file: "volume-4/chapter-070.txt"
+        summary: "胡豪宇说要带人进来，雨铮先看了一眼仅剩的半刻钟。"
+      - number: 71
+        label: "第七十一章"
+        title: "青云宗来信"
+        file: "volume-4/chapter-071.txt"
+        summary: "六道求援符之后，还有第七道。"
+      - number: 72
+        label: "第七十二章"
+        title: "三千里"
+        file: "volume-4/chapter-072.txt"
+        summary: "黑旗下的人没有给胡豪宇考虑的时间。"
+      - number: 73
+        label: "第七十三章"
+        title: "山门还在"
+        file: "volume-4/chapter-073.txt"
+        summary: "青云宗山门前，活着的人先问口令，死人躺在右边。"
+      - number: 74
+        label: "第七十四章"
+        title: "师弟师妹没有添乱"
+        file: "volume-4/chapter-074.txt"
+        summary: "剑靶下的第十三个人是赵坤。"
+      - number: 75
+        label: "第七十五章"
+        title: "剑坪守住了"
+        file: "volume-4/chapter-075.txt"
+        summary: "商陆一出手，剑坪东面的石阶先塌了。"
+      - number: 76
+        label: "第七十六章"
+        title: "顾青衡的账"
+        file: "volume-4/chapter-076.txt"
+        summary: "顾青衡没有去后山。"
+      - number: 77
+        label: "第七十七章"
+        title: "护山大阵的最后一处"
+        file: "volume-4/chapter-077.txt"
+        summary: "裴寂折起阵图时，胡豪宇先劈了脚下的路。"
+      - number: 78
+        label: "第七十八章"
+        title: "胡豪宇不渡劫"
+        file: "volume-4/chapter-078.txt"
+        summary: "主殿把引劫古阵的图送来时，胡豪宇只看了两眼便问：“雷落在哪里？”"
+      - number: 79
+        label: "第七十九章"
+        title: "化神"
+        file: "volume-4/chapter-079.txt"
+        summary: "胡豪宇化神时，后山没有落雷。"
+      - number: 80
+        label: "第八十章"
+        title: "青云宗今日不记账"
+        file: "volume-4/chapter-080.txt"
+        summary: "裴寂这一掌，把胡豪宇打回了井边。"
+  - number: 5
+    label: "第五卷"
+    chapters:
+      - number: 81
+        label: "第八十一章"
+        title: "战后的账单"
+        file: "volume-5/chapter-081.txt"
+        summary: "周执事说不记私账，第二日便发现公账也快不够了。"
+      - number: 82
+        label: "第八十二章"
+        title: "天下门派都来了"
+        file: "volume-5/chapter-082.txt"
+        summary: "青云殿坐不下那么多人，议事便搬到了剑坪。"
+      - number: 83
+        label: "第八十三章"
+        title: "一块碑的遗言"
+        file: "volume-5/chapter-083.txt"
+        summary: "云麓留下的不是功法，是一份很短的界源账。"
+      - number: 84
+        label: "第八十四章"
+        title: "晏无归"
+        file: "volume-5/chapter-084.txt"
+        summary: "三洲之地，换一张过门的船票。"
+      - number: 85
+        label: "第八十五章"
+        title: "大师兄先开会"
+        file: "volume-5/chapter-085.txt"
+        summary: "胡豪宇把第二次议事安排在剑靶场，不许各宗再带横幅。"
+      - number: 86
+        label: "第八十六章"
+        title: "雨铮要算天"
+        file: "volume-5/chapter-086.txt"
+        summary: "雨铮算天的第一步，是先证明三座测灵台都不一样。"
+      - number: 87
+        label: "第八十七章"
+        title: "呈宇借来一群鸟"
+        file: "volume-5/chapter-087.txt"
+        summary: "灵兽峰的鸟第一次开跨域传讯演练，就有三只飞错了宗门。"
+      - number: 88
+        label: "第八十八章"
+        title: "谢无咎带来的坏消息"
+        file: "volume-5/chapter-088.txt"
+        summary: "谢无咎带来的不只是四十七名伤员，还有中州防线完整的溃败图。"
+      - number: 89
+        label: "第八十九章"
+        title: "天外仙境"
+        file: "volume-5/chapter-089.txt"
+        summary: "跨进天门前，胡豪宇先被呈宇在身上系了一根绳。"
+      - number: 90
+        label: "第九十章"
+        title: "这里不让人修行"
+        file: "volume-5/chapter-090.txt"
+        summary: "胡豪宇把丹田彻底闭了。"
+      - number: 91
+        label: "第九十一章"
+        title: "道碑缺的最后一角"
+        file: "volume-5/chapter-091.txt"
+        summary: "雨铮把送碑角的时辰定在午夜。"
+      - number: 92
+        label: "第九十二章"
+        title: "守碑人的选择"
+        file: "volume-5/chapter-092.txt"
+        summary: "旧影里的第一柄青钢剑，是铁匠铺三两银子一把的货。"
+      - number: 93
+        label: "第九十三章"
+        title: "晏无归还差一点"
+        file: "volume-5/chapter-093.txt"
+        summary: "地面第一轮守点并不顺利。北原锁灵钉打到第七根便断了两根，杜骁改用收刀之法，不以刀气硬劈，只将钉尖送入石缝；"
+      - number: 94
+        label: "第九十四章"
+        title: "胡豪宇渡劫"
+        file: "volume-5/chapter-094.txt"
+        summary: "第一道劫雷落下时，胡豪宇先断了自己与暗渠的联系。"
+      - number: 95
+        label: "第九十五章"
+        title: "雷劫之下没有天才"
+        file: "volume-5/chapter-095.txt"
+        summary: "胡豪宇调息到第三周，第一批白甲守卫便到了。"
+      - number: 96
+        label: "第九十六章"
+        title: "这一剑叫什么"
+        file: "volume-5/chapter-096.txt"
+        summary: "胡豪宇说只能出一剑，晏无归便只防一剑。"
+      - number: 97
+        label: "第九十七章"
+        title: "仙门开了"
+        file: "volume-5/chapter-097.txt"
+        summary: "谢无咎关门时，没有再慢那一息。"
+      - number: 98
+        label: "第九十八章"
+        title: "万古唯我胡天帝"
+        file: "volume-5/chapter-098.txt"
+        summary: "晏无归全力出手后，胡豪宇的弯剑先断了。"
+      - number: 99
+        label: "第九十九章"
+        title: "豪宇仙尊"
+        file: "volume-5/chapter-099.txt"
+        summary: "胡豪宇没有跨那一步。"
+      - number: 100
+        label: "第一百章"
+        title: "后山又炸了"
+        file: "volume-5/chapter-100.txt"
+        summary: "胡豪宇回宗第一天，宋长老把他按在药堂住了半个月。"

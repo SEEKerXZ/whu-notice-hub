@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+{% block title %}AI Benchmark · 修远Eker的Wave
+{% endblock %}
+{% block content %}
+{% macro bars(rows, slim=False) %}
+<div class="leaderboard{% if slim %} leaderboard-slim{% endif %}">
+  {% for it in rows %}
+  <div class="lb-row" data-region="{{ it.region or 'us' }}">
+    <div class="lb-rank {% if loop.index == 1 %}top1{% elif loop.index == 2 %}top2{% elif loop.index == 3 %}top3{% endif %}">{{ loop.index }}</div>
+    <div class="lb-main">
+      <div class="lb-head">
+        <span class="lb-name">{{ it.name }}</span>
+        {% if it.provider %}<span class="lb-provider">{{ it.provider }}</span>{% endif %}
+        {% if it.ref %}<span class="region-tag ref">参考</span>{% elif it.region %}<span class="region-tag {{ it.region }}">{{ '中国区' if it.region == 'cn' else '美国区' }}</span>{% endif %}
+        <span class="lb-score">{{ it.score }}</span>
+      </div>
+      <div class="lb-track">
+        <i class="lb-fill {% if loop.index == 1 %}r1{% elif loop.index == 2 %}r2{% elif loop.index == 3 %}r3{% endif %}" data-score="{{ it.score }}" style="--w:{{ it.score }}%"></i>
+      </div>
+      {% if not slim and (it.note or it.date) %}
+      <div class="lb-meta">
+        {% if it.note %}<span class="lb-note">{{ it.note }}</span>{% endif %}
+        {% if it.date %}<span class="lb-date">{{ it.date }}</span>{% endif %}
+      </div>
+      {% endif %}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endmacro %}
+
+<div class="page-top">
+  <div class="kicker">Benchmark · AI 基准测试</div>
+  <h1>AI Benchmark</h1>
+  <p>我自己跑的一套 AI 基准测试：同一批测试项，对比不同模型的表现。分两类：算入时间权重与不算入（原始平均分）。</p>
+</div>
+
+<div class="rating-summary">
+  <div class="rating-stat"><b>{{ stats.count }}</b><span>个条目</span></div>
+  <div class="rating-stat"><b>{{ stats.avg }}</b><span>平均分</span></div>
+  <div class="rating-stat"><b>{{ stats.best }}</b><span>最高分</span></div>
+  <div class="rating-stat"><b>{{ weighted_count }} / {{ plain_count }}</b><span>算入 / 不算入</span></div>
+</div>
+
+<div class="tabs" data-tabs>
+  <a class="tab {% if mode == 'weighted' %}active{% endif %}" href="/ratings">算入时间权重</a>
+  <a class="tab {% if mode == 'plain' %}active{% endif %}" href="/ratings?mode=plain">不算入时间权重</a>
+  <span class="tab-indicator"></span>
+</div>
+
+<section class="sec">
+  <div class="sec-head">
+    <h2>总分榜</h2>
+    <span class="more">
+      {% if mode == 'weighted' %}综合评分{% else %}原始平均分{% endif %}
+    </span>
+    {% if items %}
+    <div class="region-tabs" role="group" aria-label="地区筛选">
+      <button class="rtab active" type="button" data-region-filter="all">全部</button>
+      <button class="rtab" type="button" data-region-filter="cn">中国区</button>
+      <button class="rtab" type="button" data-region-filter="us">美国区</button>
+    </div>
+    <button class="scale-toggle" type="button" data-scale-toggle aria-pressed="false">条形起点：0</button>
+    {% endif %}
+  </div>
+  {% if items %}
+    <div id="totalBoard">{{ bars(items) }}</div>
+  {% else %}
+    <div class="empty">
+      还没有评分数据。把分数发我，或编辑 config/ratings.yaml 的
+      {{ 'time_weighted' if mode == 'weighted' else 'plain' }} 列表。
+    </div>
+  {% endif %}
+</section>
+
+{% if categories %}
+<section class="sec">
+  <div class="sec-head"><h2>分类榜</h2><span class="more">各大类单独评分，不是总分 · 可切换</span></div>
+  <div class="tabs cat-tabs" data-tabs data-target="#catPanels">
+    {% for c in categories %}
+      <button class="tab {% if loop.first %}active{% endif %}" type="button" data-filter="{{ c.name }}">{{ c.name }}</button>
+    {% endfor %}
+    <span class="tab-indicator"></span>
+  </div>
+  <div id="catPanels" class="panel">
+    {% for c in categories %}
+      <div class="cat-panel" data-tag="{{ c.name }}" {% if not loop.first %}style="display:none"{% endif %}>
+        {{ bars(c.rows, slim=True) }}
+      </div>
+    {% endfor %}
+  </div>
+  {% if arena and arena.rows %}
+  <p class="arena-note">
+    外部盲评已计入综合评分：数据来自 ArenaGalleri 公开盲评榜（{{ arena.updatedAt[:10] }}，{{ arena.totals.votes }} 票 / {{ arena.totals.voters }} 位投票者），分数 = 胜率 × 100
+  </p>
+  {% endif %}
+</section>
+{% endif %}
+
+<script>
+  (function () {
+    var btn = document.querySelector('[data-scale-toggle]');
+    var board = document.getElementById('totalBoard');
+    if (!btn || !board) return;
+    var baseline = 0;
+    var fills = Array.prototype.slice.call(board.querySelectorAll('.lb-fill'));
+    var apply = function () {
+      var max = 100 - baseline;
+      fills.forEach(function (f) {
+        var score = parseFloat(f.getAttribute('data-score')) || 0;
+        var w = Math.max(0, Math.min(100, (score - baseline) / max * 100));
+        f.style.setProperty('--w', w + '%');
+      });
+      btn.textContent = baseline ? '条形起点：60' : '条形起点：0';
+      btn.setAttribute('aria-pressed', baseline ? 'true' : 'false');
+    };
+    btn.addEventListener('click', function () {
+      baseline = baseline ? 0 : 60;
+      apply();
+    });
+
+    var rows = Array.prototype.slice.call(board.querySelectorAll('.lb-row'));
+    rows.forEach(function (row) {
+      var rank = row.querySelector('.lb-rank');
+      row.dataset.origRank = rank.textContent.trim();
+    });
+    var setRank = function (row, n) {
+      var rank = row.querySelector('.lb-rank');
+      rank.textContent = String(n);
+      rank.classList.remove('top1', 'top2', 'top3');
+      if (n === 1) rank.classList.add('top1');
+      else if (n === 2) rank.classList.add('top2');
+      else if (n === 3) rank.classList.add('top3');
+    };
+    var rbtns = document.querySelectorAll('[data-region-filter]');
+    rbtns.forEach(function (b) {
+      b.addEventListener('click', function () {
+        var r = b.getAttribute('data-region-filter');
+        rbtns.forEach(function (x) { x.classList.toggle('active', x === b); });
+        var visible = rows.filter(function (row) {
+          return r === 'all' || row.getAttribute('data-region') === r;
+        });
+        rows.forEach(function (row) { row.style.display = 'none'; });
+        visible.forEach(function (row, i) {
+          row.style.display = '';
+          setRank(row, r === 'all' ? parseInt(row.dataset.origRank, 10) : i + 1);
+        });
+      });
+    });
+  })();
+</script>
+{% endblock %}

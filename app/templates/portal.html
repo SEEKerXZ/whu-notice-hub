@@ -3,9 +3,9 @@
 
 <section class="hero-ed">
   <div>
-    <div class="kicker">修远Eker的Wave · 个人自用信息站</div>
+    <div class="kicker">资料学习 · 修远Eker的Wave · 个人自用信息站</div>
     <h1>今天想看<em>点什么</em>？</h1>
-    <p class="lede">通知、视频、项目、工具——个人自用的四个入口。所有通知只保留标题与概览，正文一律跳原文。</p>
+    <p class="lede">通知、视频、项目、工具、Benchmark 与小说——个人自用的内容入口。所有通知只保留标题与概览，正文一律跳原文。</p>
     <form class="search" method="get" action="/notices" autocomplete="off">
       <input type="text" name="q" id="searchInput" placeholder="搜索通知，如「奖学金」「推免」…" autocomplete="off">
       <button type="submit">搜索</button>
@@ -38,13 +38,16 @@
       <div class="hs-row"><span class="hs-k">视频推荐</span><span class="hs-v">{{ videos|length }}<small>个</small></span></div>
       <div class="hs-row"><span class="hs-k">项目分享</span><span class="hs-v">{{ projects|length }}<small>个</small></span></div>
       <div class="hs-row"><span class="hs-k">便捷工具</span><span class="hs-v">{{ tools|length }}<small>个</small></span></div>
+      <div class="hs-row"><span class="hs-k">AI Benchmark</span><span class="hs-v">{{ rating_count }}<small>条</small></span></div>
+      <div class="hs-row"><span class="hs-k">手机芯片</span><span class="hs-v"><a href="/soc">{{ soc_count }}</a><small>款</small></span></div>
+      <div class="hs-row"><span class="hs-k">小说连载</span><span class="hs-v"><a href="/novel">{{ novel_count }}</a><small>章</small></span></div>
     </div>
     <div class="hs-note">数据每 60 分钟自动更新 · 只收录我关注的内容</div>
   </aside>
 </section>
 
 <section class="sec">
-  <div class="sec-head"><h2>目录</h2><span class="more">四个板块</span></div>
+  <div class="sec-head"><h2>目录</h2><span class="more">七个板块</span></div>
   <div class="chapters">
     <a class="chapter" href="/notices" data-sec="notices">
       <span class="num">01</span>
@@ -69,6 +72,24 @@
       <span class="name">便捷工具</span>
       <span class="desc">通知检索、站内搜索、按月归档，以及后续要加的排版工具</span>
       <span class="count">{{ tools|length }} 个 →</span>
+    </a>
+    <a class="chapter" href="/ratings" data-sec="ratings">
+      <span class="num">05</span>
+      <span class="name">AI Benchmark</span>
+      <span class="desc">同一套测试项，对比不同模型的基准成绩</span>
+      <span class="count">{{ rating_count }} 条 →</span>
+    </a>
+    <a class="chapter" href="/soc" data-sec="socs">
+      <span class="num">06</span>
+      <span class="name">手机芯片</span>
+      <span class="desc">综合、CPU、GPU 与能效，对比主流手机芯片的相对成绩</span>
+      <span class="count">{{ soc_count }} 款 →</span>
+    </a>
+    <a class="chapter" href="/novel" data-sec="novel">
+      <span class="num">07</span>
+      <span class="name">小说连载</span>
+      <span class="desc">《豪宇修仙传》全五卷 100 章，胡豪宇与混元道碑的修仙故事</span>
+      <span class="count">{{ novel_count }} 章 →</span>
     </a>
   </div>
 </section>

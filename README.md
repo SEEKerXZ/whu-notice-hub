@@ -183,6 +183,15 @@ python -m app.cli project-remove https://github.com/xxx/yyy
 
 GitHub 链接会自动抓取仓库名、简介与作者，同链接只收录一次。
 
+
+## 域名与备案（seekplace.cn）
+
+- 域名 `seekplace.cn` 已在阿里云完成 ICP 备案，解析 A 记录指向服务器
+- Nginx 反向代理到本机 uvicorn（`127.0.0.1:8000`），80 端口自动 301 到 HTTPS
+- HTTPS 使用 Let's Encrypt 证书（certbot 自动续期，`certbot.timer`）
+- 页脚备案号通过 `.env` 的 `ICP_NUMBER` / `POLICE_NUMBER` 配置后自动展示
+- 配置样例见 `deploy/nginx-seekplace.cn.conf`、`deploy/nginx-ip-redirect.conf`
+
 ## 测试
 
 ```bash

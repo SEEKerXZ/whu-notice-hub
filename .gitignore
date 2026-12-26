@@ -34,3 +34,11 @@ Thumbs.db
 tmp/
 *.zip
 *.tar.gz
+
+# ---- QQ 机器人日志 ----
+botpy.log*
+
+# Private deployment handoffs and rotated bot logs
+/docs/交接文档.md
+/docs/服务器交接文档.md
+/服务器交接文档.md

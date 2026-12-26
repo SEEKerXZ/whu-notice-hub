@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}《{{ novel.title }}》全文 · 修远Eker的Wave{% endblock %}
+{% block content %}
+<div class="page-top">
+  <div class="kicker">小说连载 · 全 {{ novel.volume_count }} 卷</div>
+  <h1>《{{ novel.title }}》</h1>
+  <p>{{ novel.description }}</p>
+</div>
+
+<div class="rating-summary">
+  <div class="rating-stat"><b>{{ novel.volume_count }}</b><span>卷</span></div>
+  <div class="rating-stat"><b>{{ novel.chapters|length }}</b><span>章</span></div>
+  <div class="rating-stat"><b>{{ "%.1f"|format(novel.character_count / 10000) }} 万</b><span>总字数</span></div>
+  <div class="rating-stat"><b>已完结</b><span>连载状态</span></div>
+</div>
+
+{% if novel.volumes %}
+<nav class="volume-nav" aria-label="卷册导航">
+  {% for vol in novel.volumes %}
+  <a href="#volume-{{ vol.number }}">{{ vol.label }}</a>
+  {% endfor %}
+</nav>
+{% endif %}
+
+{% for vol in novel.volumes %}
+<section class="sec" id="volume-{{ vol.number }}">
+  <div class="sec-head"><h2>{{ vol.label }}</h2><span class="more">{{ vol.chapters|length }} 章 · {{ vol.characters }} 字</span></div>
+  {% if vol.chapters %}
+  <div class="novel-grid">
+    {% for item in vol.chapters %}
+    <a class="chapter" href="/novel/{{ item.number }}" data-sec="novel">
+      <span class="num">{{ "%03d"|format(item.number) }}</span>
+      <span class="name">{{ item.label }} · {{ item.title }}</span>
+      <span class="desc">{{ item.summary }}</span>
+      <span class="count">{{ item.characters }} 字 →</span>
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty">本卷暂无已刊登的章节。</div>
+  {% endif %}
+</section>
+{% else %}
+<div class="empty">暂时没有已刊登的章节。</div>
+{% endfor %}
+{% endblock %}

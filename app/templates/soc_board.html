@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}{{ board.name }} · 手机芯片 · 修远Eker的Wave{% endblock %}
+{% block content %}
+<div class="crumbs"><a href="/soc">手机芯片 Benchmark</a><span>›</span><span>{{ board.name }}</span></div>
+<div class="page-top">
+  <div class="kicker">{{ '现行能效 · 5W 原始分' if board.kind == 'current' else '旧版相对性能 · 骁龙 865 = 100' }}</div>
+  <h1>{{ board.name }}</h1>
+  <p>{{ board.description }}</p>
+</div>
+
+<div class="rating-summary">
+  <div class="rating-stat"><b>{{ board.rows|length }}</b><span>款芯片</span></div>
+  {% if board.rows %}<div class="rating-stat"><b>{{ '%.1f'|format(board.rows[0].score) }}</b><span>榜首分数</span></div>{% endif %}
+  <div class="rating-stat"><b>{{ board.updated }}</b><span>数据快照</span></div>
+</div>
+
+<section class="sec">
+  <div class="sec-head"><h2>排名</h2><span class="more">条形长度按本榜第一名归一化</span></div>
+  {% if board.rows %}
+  <div class="soc-controls">
+    <div class="region-tabs" role="group" aria-label="厂商筛选">
+      <button class="rtab active" type="button" data-vendor-filter="all">全部</button>
+      <button class="rtab" type="button" data-vendor-filter="qualcomm">高通</button>
+      <button class="rtab" type="button" data-vendor-filter="mediatek">联发科</button>
+      <button class="rtab" type="button" data-vendor-filter="apple">苹果</button>
+      <button class="rtab" type="button" data-vendor-filter="other">其他</button>
+    </div>
+    {% if board.key == 'overall' %}<button class="scale-toggle" type="button" data-scale-toggle aria-pressed="false">条形起点：0</button>{% endif %}
+  </div>
+  <div id="totalBoard" class="leaderboard">
+    {% for it in board.rows %}
+    <div class="lb-row" data-vendor="{{ it.vendor }}">
+      <div class="lb-rank {% if loop.index == 1 %}top1{% elif loop.index == 2 %}top2{% elif loop.index == 3 %}top3{% endif %}">{{ loop.index }}</div>
+      <div class="lb-main">
+        <div class="lb-head">
+          <span class="lb-name">{{ it.name }}</span>
+          {% if it.provider %}<span class="lb-provider">{{ it.provider }}</span>{% endif %}
+          <span class="lb-score">{{ '%.1f'|format(it.score) }}</span>
+        </div>
+        <div class="lb-track">
+          <i class="lb-fill {% if loop.index == 1 %}r1{% elif loop.index == 2 %}r2{% elif loop.index == 3 %}r3{% endif %}" data-score="{{ it.score }}" data-max="{{ board.rows[0].score }}" style="--w:{{ '%.2f'|format(it.percent) }}%"></i>
+        </div>
+        {% if it.note %}<div class="lb-meta"><span class="lb-note">{{ it.note }}</span></div>{% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty">这个榜单暂时没有数据。</div>
+  {% endif %}
+  <p class="arena-note">{{ board.note }} 本站仅整理公开结果，未复现实测，不会自动实时同步。</p>
+  <p class="arena-note"><a href="{{ board.source_url }}" target="_blank" rel="noopener">查看 SOCPK 原始榜单 ↗</a> · <a href="{{ board.source.url or 'https://socpk.com/' }}" target="_blank" rel="noopener">{{ board.source.name or 'SOCPK · 极客湾芯片数据库' }}</a></p>
+  <p><a href="/soc">← 返回手机芯片榜单选择</a></p>
+</section>
+
+<script>
+  (function () {
+    var board = document.getElementById('totalBoard');
+    if (!board) return;
+    var btn = document.querySelector('[data-scale-toggle]');
+    var baseline = 0;
+    var fills = Array.prototype.slice.call(board.querySelectorAll('.lb-fill'));
+    var applyScale = function () {
+      fills.forEach(function (fill) {
+        var score = parseFloat(fill.getAttribute('data-score')) || 0;
+        var max = parseFloat(fill.getAttribute('data-max')) || 100;
+        var width = (score - baseline) / Math.max(1, max - baseline) * 100;
+        fill.style.setProperty('--w', Math.max(0, Math.min(100, width)) + '%');
+      });
+      if (btn) {
+        btn.textContent = baseline ? '条形起点：100' : '条形起点：0';
+        btn.setAttribute('aria-pressed', baseline ? 'true' : 'false');
+      }
+    };
+    if (btn) btn.addEventListener('click', function () {
+      baseline = baseline ? 0 : 100;
+      applyScale();
+    });
+
+    var rows = Array.prototype.slice.call(board.querySelectorAll('.lb-row'));
+    rows.forEach(function (row) {
+      row.dataset.origRank = row.querySelector('.lb-rank').textContent.trim();
+    });
+    var setRank = function (row, rank) {
+      var el = row.querySelector('.lb-rank');
+      el.textContent = String(rank);
+      el.classList.remove('top1', 'top2', 'top3');
+      if (rank === 1) el.classList.add('top1');
+      else if (rank === 2) el.classList.add('top2');
+      else if (rank === 3) el.classList.add('top3');
+    };
+    var buttons = document.querySelectorAll('[data-vendor-filter]');
+    buttons.forEach(function (button) {
+      button.addEventListener('click', function () {
+        var vendor = button.getAttribute('data-vendor-filter');
+        buttons.forEach(function (item) { item.classList.toggle('active', item === button); });
+        var visible = rows.filter(function (row) {
+          return vendor === 'all' || row.getAttribute('data-vendor') === vendor;
+        });
+        rows.forEach(function (row) { row.style.display = 'none'; });
+        visible.forEach(function (row, index) {
+          row.style.display = '';
+          setRank(row, vendor === 'all' ? parseInt(row.dataset.origRank, 10) : index + 1);
+        });
+      });
+    });
+  })();
+</script>
+{% endblock %}

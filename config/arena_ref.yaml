@@ -1,0 +1,73 @@
+# ArenaGalleri 公开盲评结果（外部参考，不参与本站总分）
+# 数据来源：https://api.arenaofbias.icu/api/leaderboard?by=model
+# 抓取时间：2026-12-12T09:08:19Z
+# 总量：55394 票 / 1936 位投票者 / 140 个上榜模型
+# 字段：name 本站显示名；arena 榜单模型名；rank 盲评排名；score Elo 分；
+#       winRate 胜率；games 对局数；region 地区
+arena:
+  updatedAt: "2026-12-12T09:08:19Z"
+  totals: {votes: 55394, voters: 1936, models: 140}
+  rows:
+    - name: ChatGPT 6.2Astra
+      arena: GPT-6.2 Astra
+      rank: 4
+      score: 1371
+      winRate: 0.7756
+      games: 626
+      region: us
+    - name: ChatGPT 6.2sol
+      arena: GPT-6.2 Sol
+      rank: 10
+      score: 1261
+      winRate: 0.6533
+      games: 362
+      region: us
+    - name: Kimi 3.1 Pro
+      arena: Kimi K3.1 Pro
+      rank: 29
+      score: 1107
+      winRate: 0.5142
+      games: 2081
+      region: cn
+    - name: DeepSeek 4.1 Flash 1017
+      arena: DeepSeek V4.1 Flash 1017
+      rank: 27
+      score: 1112
+      winRate: 0.5302
+      games: 6234
+      region: cn
+    - name: MiniMax M4
+      arena: MiniMax M4
+      rank: 12
+      score: 1252
+      winRate: 0.6457
+      games: 357
+      region: cn
+    - name: Gemini 4 Neon
+      arena: Gemini 4 Neon
+      rank: 13
+      score: 1226
+      winRate: 0.6202
+      games: 599
+      region: us
+    - name: Gemini 4 Hydrogen
+      arena: Gemini 4 Hydrogen
+      rank: 21
+      score: 1151
+      winRate: 0.5588
+      games: 842
+      region: us
+    - name: Hunyuan 4
+      arena: HY4
+      rank: 43
+      score: 1052
+      winRate: 0.4700
+      games: 1752
+      region: cn
+    - name: Hunyuan 4 Flash
+      arena: HY4 Flash
+      rank: 112
+      score: 878
+      winRate: 0.2964
+      games: 275
+      region: cn
